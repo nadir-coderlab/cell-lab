@@ -8,7 +8,7 @@ await p.goto(url + '?auto=1', {waitUntil:'networkidle'}); await p.waitForTimeout
 const n = await p.evaluate(() => document.querySelectorAll('.pill').length);
 for (let i = 0; i < n; i++) {
   await p.evaluate(i => CELL.go(i), i); await p.waitForTimeout(2600);
-  const m = await p.evaluate(i => CH[i].mode || (CH[i].zfirst || CH[i].only ? 'zoom' : ''), i);
+  const m = await p.evaluate(i => CH[i].board ? 'board' : CH[i].mode || (CH[i].zfirst || CH[i].only ? 'zoom' : ''), i);
   if (m === 'plant') { await p.evaluate(() => CELL.setDiv(.42)); await p.waitForTimeout(1200); }
   if (m === 'map') { await p.evaluate(() => CELL.setDiv(.55)); await p.waitForTimeout(1200); }
   if (m === 'chem') { await p.evaluate(() => CELL.chem('protein')); await p.waitForTimeout(1800); }
