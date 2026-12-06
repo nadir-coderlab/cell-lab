@@ -48,7 +48,7 @@ async function glide(x, y, ms = 700){
 const wait = ms => p.waitForTimeout(ms);
 async function click(x, y, ms){ await glide(x, y, ms); await wait(120); await p.mouse.down(); await wait(70); await p.mouse.up(); }
 async function hot(id, ms = 800){
-  const xy = await p.evaluate(id => CELL.view3d && CELL.C3 ? CELL.C3.screenOf(id) : null, id);
+  const xy = await p.evaluate(id => { const d = (typeof H !== 'undefined' && H[id]) ? H[id] : null; return d ? CELL.scr(d.x, d.y) : null; }, id);
   if (xy) return click(xy[0], xy[1], ms); }
 async function spot(i, ms = 700){ const xy = await p.evaluate(i => CELL.spotScreen(i), i); if (xy) await click(xy[0], xy[1], ms); }
 async function viewBtn(v){ const xy = await p.evaluate(v => { const e = document.querySelector(`#vt button[data-v=${v}]`); if(!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; }, v); if (xy) await click(xy[0], xy[1], 700); }
@@ -63,7 +63,6 @@ async function drag(x0, y0, path){ await glide(x0, y0, 600); await p.mouse.down(
 // ---- the tour: the whole chapter, book order
 await p.mouse.move(cx, cy);
 await wait(1500);
-await p.evaluate(() => CELL.C3?.setAuto(false));
 await spin(W*.75, H*.33, -W*.5, 1700); await wait(200);
 await spin(W*.25, H*.33, W*.55, 1800); await wait(200);
 await glide(W*.5, H*.3, 400); await wheel(6, -160); await wait(700); await wheel(6, 160); await wait(500);

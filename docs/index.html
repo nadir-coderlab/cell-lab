@@ -106,7 +106,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #cam{position:absolute;left:0;top:0;width:1600px;height:1200px;transform-origin:0 0;will-change:transform}
 #cam>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #plant,#map{opacity:0;transition:opacity .5s}
-#amb{pointer-events:none}
+#amb{display:none}
 #fx,#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hsLayer{position:absolute;inset:0;pointer-events:none}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(0,0,0,.55))}
@@ -152,11 +152,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #sv{flex:none;text-align:left;min-width:150px}
 #sv span{display:block;font:700 10px var(--mono);letter-spacing:1.5px;color:var(--dim);text-align:right}
 #sv b{display:block;font:700 28px/1.1 var(--mono);direction:ltr;text-align:right;color:#fff}
-#scalebar{position:absolute;left:24px;bottom:104px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+#scalebar{position:absolute;right:24px;bottom:104px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
 #scalebar i{display:block;height:5px;background:#fff;border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 #scalebar b{font:700 13px var(--mono);direction:ltr;text-shadow:0 1px 4px #000}
 
 #v3d{position:absolute;inset:0;display:none;z-index:2;background:#000}
+#tw,#zt{position:absolute;inset:0;z-index:0;transform-origin:50% 46%;will-change:transform}
+#vp{cursor:grab}#vp.grab{cursor:grabbing}
+#zbtn{display:flex;gap:8px;flex:none}#zbtn button{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:700 24px/1 Thm;color:#fff}
+#zbtn button:hover{background:rgba(255,255,255,.14)}#zReset{font-size:22px!important}
+.nav{display:flex;gap:8px}.nav button{flex:1;padding:12px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font:700 16px Thm;color:#e3e7ea}
+.nav button.pri{background:var(--gold);color:#16120a;border-color:var(--gold)}.nav button:hover{filter:brightness(1.1)}
+#toc{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.6);display:none;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#toc.on{display:grid}
+.tocin{width:min(760px,94vw);max-height:86vh;overflow:auto;background:#0d1014;border:1px solid var(--line);border-radius:22px;padding:22px 26px}
+.toch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.toch b{font:900 26px Thm}.toch button{font-size:20px;color:var(--dim);padding:6px 10px}
+.tocs{font:800 16px Thm;color:var(--gold);margin:16px 0 6px}.toci{display:flex;gap:12px;width:100%;text-align:right;padding:10px 12px;border-radius:12px;font:500 17px Thm;color:#dfe3e6}
+.toci:hover{background:rgba(255,255,255,.06)}.toci.on{background:rgba(245,196,81,.12);color:var(--gold2)}.toci span{font:700 12px var(--mono);color:var(--mute);min-width:22px}
 #zv{position:absolute;inset:0;display:none;z-index:2;background:#000;overflow:hidden}
 #lb{position:absolute;inset:0;display:none;z-index:2;overflow:auto;padding:70px 34px 120px;background:radial-gradient(90% 70% at 50% 30%,#121820,#07080a)}
 .bd-h{font:800 26px Thm;margin-bottom:14px}.bd-h small{display:block;font:400 15px Thm;color:var(--dim);margin-top:4px}
@@ -181,6 +192,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tb81{width:100%;border-collapse:collapse;font:400 15px/1.6 Thm}.tb81 th{font:700 14px Thm;color:var(--gold);text-align:right;padding:8px;border-bottom:1px solid var(--line)}
 .tb81 td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}.tb81 tr{cursor:pointer;transition:opacity .25s,background .2s}
 .tb81 tr.dim{opacity:.18}.tb81 tbody tr:hover,.tb81 tr.sel{background:rgba(245,196,81,.08)}.tb81.sm{max-width:860px;margin:10px auto}
+.rv{display:grid;grid-template-columns:1fr 1fr;gap:20px}.rvs{border:1px solid var(--line);border-radius:20px;padding:18px 20px;background:rgba(255,255,255,.02)}
+.rvs h3{font:900 22px Thm;margin-bottom:10px}.rvs h3 bdi{color:var(--gold)}.big{font:600 16px/1.75 Thm;color:#f3ead0;background:rgba(245,196,81,.08);border:1px solid rgba(245,196,81,.35);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.rvs .cap{margin:10px 0 8px}.terms{display:flex;flex-wrap:wrap;gap:7px}.terms button{padding:7px 13px;border-radius:999px;border:1px solid var(--line);font:600 15px Thm;color:#e3e7ea;background:rgba(255,255,255,.04)}
+.terms button.on{background:var(--gold);color:#16120a;border-color:var(--gold)}.def{min-height:3.4em;margin-top:10px;font:500 16px/1.7 Thm;color:var(--gold2)}
+.rvs ul{margin-right:18px;font:400 15.5px/1.85 Thm;color:#d6dadd}
+@media (max-width:860px){.rv{grid-template-columns:1fr}}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}.pane{border:1px solid var(--line);border-radius:18px;padding:14px;background:rgba(255,255,255,.02)}
 .rng{width:100%;accent-color:#f5c451}
 .flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
@@ -274,26 +291,29 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <h2 id="chTitle"></h2>
     <div id="chText"></div>
     <div id="extra"></div>
-    <div class="credit"><span id="byline">عمل الطالبة: ريفال نادر الرشيدي</span><span class="keys">الأسهم للتنقل · N الملاحظات · F ملء الشاشة</span></div>
+    <div class="nav"><button id="prevB">السابق</button><button id="tocB">الفهرس</button><button id="nextB" class="pri">التالي</button></div>
+    <div class="credit"><span id="byline">عمل الطالبة: ريفال نادر الرشيدي</span></div>
   </section>
 
   <section id="stageWrap">
     <div id="vp">
+      <div id="tw">
       <div id="cam">
         <img id="still" src="media/animal.webp" alt="">
         <canvas id="amb" width="1600" height="1200"></canvas>
         <img id="plant" src="media/plant.webp" alt="">
         <img id="map" src="media/map.webp" alt="">
       </div>
-      <div class="vig"></div>
       <svg id="ov"></svg>
       <div id="hsLayer"></div>
+      </div>
+      <div class="vig"></div>
       <div id="v3d"></div>
       <div id="lb"></div>
-      <div id="zv"><img id="zimgEl" alt=""><div id="zlab"></div></div>
+      <div id="zv"><div id="zt"><img id="zimgEl" alt=""><div id="zlab"></div></div></div>
       <div id="divh"><span class="sidel"></span><span class="sider"></span><div class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
     </div>
-    <div id="chips"><span class="chip"><span class="r">●</span> <span id="live">حيّة</span></span><span class="chip" id="credit">عمل الطالبة: ريفال نادر الرشيدي</span></div>
+    <div id="chips"><span class="chip" id="credit">عمل الطالبة: ريفال نادر الرشيدي</span></div>
     <div id="tools">
       <div class="vt" id="vt"></div>
       <button class="tb" id="bNotes" title="ملاحظات المقدّمة (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></button>
@@ -303,8 +323,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div id="scalebar"><i></i><b></b></div>
     <div id="notes"><h4>ملاحظات المقدّمة</h4><ul id="notesList"></ul></div>
     <div id="bar">
-      <button id="playb" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path id="pIcon" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <div id="zbtn"><button id="zOut" title="تبعيد">−</button><button id="zIn" title="تقريب">+</button><button id="zReset" title="إعادة الخلية لوضعها">⟲</button></div>
       <div id="blab"><b>الخلية الحيوانية</b></div>
+      <svg viewBox="0 0 24 24" style="display:none"><path id="pIcon"/></svg><span id="pst" style="display:none"></span><span id="live" style="display:none"></span><button id="playb" style="display:none"></button>
       <div id="sl"><div class="trk"></div><div class="fil"></div><div class="knob"></div><div class="ticks"></div></div>
       <div id="sv"><span id="svc">التكبير</span><b id="svv">×1.0</b></div>
     </div>
@@ -323,6 +344,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       </div>
 </div>
 <div id="toast"></div>
+<div id="toc"><div class="tocin"><div class="toch"><b>الفهرس</b><button id="tocX">✕</button></div><div id="tocList"></div></div></div>
 
 <script src="labs.js"></script>
 <script>
@@ -500,7 +522,7 @@ const CH = [
   hot:['membrane'],lab:['membrane'],sel:'membrane',
   notes:['ماذا قرأت؟ صف فوائد التركيب الطبقي المزدوج للغشاء البلازمي','القطبي: التوزيع غير المتساوي للشحنات','استنتج: كيف تعبر المواد الكارهة للماء الغشاء البلازمي؟']},
  {t:'مختبر تحليل البيانات ⁦8-1⁩',num:'تفسير الشكل · بناءً على بيانات حقيقية',cam:{x:.5,y:.49,z:1},only:['lab'],board:'l81',
-  txt:'<em>كيف تسهم قنوات البروتين في موت الخلايا العصبية بعد السكتة الدماغية؟</em> تحدث السكتة الدماغية عندما تسد خثرة دم تدفق الدم المؤكسج إلى جزء من الدماغ. تابعي الخطوات في الشكل.',
+  txt:'<em>كيف تسهم قنوات البروتين في موت الخلايا العصبية بعد السكتة الدماغية؟</em> تحدث السكتة الدماغية عندما تسد خثرة دم تدفق الدم المؤكسج إلى جزء من الدماغ.',
   hot:[],lab:[],
   notes:['البيانات من: Choi, D.W. 2005, Nature 433: 696–698','عندما تحتوي الخلايا على فائض من الكالسيوم يحدث خلل في الاتزان الداخلي']},
  {t:'السيتوبلازم والهيكل الخلوي',num:'⁦8-1⁩ التراكيب الخلوية والعضيات',cam:{x:.62,y:.4,z:1.6},f3:{id:'centriole',dist:16,phi:1.0},z:'07',
@@ -540,11 +562,11 @@ const CH = [
   hot:[],lab:[],
   notes:['الأهداب توجد أيضًا في خلايا ثابتة، ومنها الخلايا المبطنة للجهاز التنفسي في الإنسان','استنتج: أين تتوقع أن تجد الأهداب في أجسام الحيوانات؟']},
  {t:'خلاصة تراكيب الخلية',num:'الجدول ⁦8-1⁩',cam:{x:.5,y:.49,z:1},only:['lab'],board:'t81',
-  txt:'الجدول ⁦8-1⁩ يلخص كل تركيب ووظيفته ونوع الخلية التي يوجد فيها. اختاري نوع الخلية لتظهر تراكيبها، واضغطي على أي صف لتظهر بطاقته.',
+  txt:'الجدول ⁦8-1⁩ يلخص كل تركيب ووظيفته ونوع الخلية التي يوجد فيها.',
   hot:[],lab:[],
   notes:['التفكير الناقد 13: رتّب التراكيب والعضيات في الجدول ⁦8-1⁩ في قائمة تعتمد على نوع الخلية']},
  {t:'الكيمياء العضوية والجزيئات الكبيرة',sec:'⁦8-2⁩ كيمياء الخلية',num:'⁦8-2⁩ كيمياء الخلية',cam:{x:.5,y:.49,z:1},f3:{dist:32,phi:1.0},mode:'chem',
-  txt:'<em>الفكرة الرئيسة:</em> تتكون خلايا المخلوقات الحية من مركبات عضوية يدخل في تركيبها الكربون بوصفه عنصرًا أساسيًّا؛ فذرة الكربون تكوّن أربع روابط مشتركة. و<em>الجزيئات الكبيرة</em> (البوليمرات) تتكون من وحدات متكررة تسمى المونومرات، وتقسم إلى أربع مجموعات. اضغطي على أي مجموعة.',
+  txt:'<em>الفكرة الرئيسة:</em> تتكون خلايا المخلوقات الحية من مركبات عضوية يدخل في تركيبها الكربون بوصفه عنصرًا أساسيًّا؛ فذرة الكربون تكوّن أربع روابط مشتركة. و<em>الجزيئات الكبيرة</em> (البوليمرات) تتكون من وحدات متكررة تسمى المونومرات، وتقسم إلى أربع مجموعات.',
   hot:['cytoplasm','ribosome','rer','membrane','ser','mito','nucleus','nucleolus'],lab:[],
   notes:['الأهداف: تصف أهمية عنصر الكربون، وتلخص المجموعات الأربع، وتقارن بين وظائفها، وتلخص أهمية الإنزيمات','أصل الكلمة: Poly تعني العديد، وmeros تعني جزء','الربط مع الحياة: عربات القطار المرتبطة معًا']},
  {t:'الكربوهيدرات',num:'⁦8-2⁩ كيمياء الخلية · الجزيئات الكبيرة',cam:{x:.5,y:.49,z:1},z:'11',only:['zoom'],
@@ -580,19 +602,19 @@ const CH = [
   hot:[],lab:[],
   notes:['هذه محاكاة للنتائج المتوقعة علميًا، والتجربة الحقيقية تحتاج إلى 45 دقيقة','عرض الملصقات: مرض التليف الكيسي يظهر عندما يفتقر الغشاء البلازمي إلى جزيء ينقل أيون الكلور']},
  {t:'دليل مراجعة الفصل',sec:'دليل مراجعة الفصل',num:'المفردات والمفاهيم الرئيسة',cam:{x:.5,y:.49,z:1},only:['lab'],board:'vocab',
-  txt:'مفردات الفصل من دليل مراجعة الفصل. اضغطي على أي بطاقة لتظهر تعريفها كما في الكتاب.',
+  txt:'المفردات والفكرة الرئيسة والمفاهيم الرئيسة لكل قسم من أقسام الفصل.',
   hot:[],lab:[],
   notes:['المطويات: اكتب تقريرًا عن أهمية الإنزيمات في المخلوقات الحية']},
  {t:'تقويم الفصل',sec:'تقويم الفصل',num:'تقويم الفصل · اختبار مقنن',cam:{x:.5,y:.49,z:1},only:['lab'],board:'bank',
-  txt:'أسئلة الاختيار من متعدد والمطابقة من تقويم الفصل والاختبار المقنن. اختاري الإجابة لتعرفي إن كانت صحيحة.',
+  txt:'أسئلة الاختيار من متعدد والمطابقة من تقويم الفصل والاختبار المقنن.',
   hot:[],lab:[],
   notes:['الكتاب لا يطبع مفتاح الإجابات، والإجابات هنا من إعداد الموقع','أسئلة بنائية للنقاش: 17 حلّل: ما الصفات التي ينبغي وجودها في المادة حتى تُعدّ خلية؟','18 فسّر كيف يحافظ الغشاء البلازمي على الاتزان الداخلي في الخلية؟','24 قارن بين الخلايا البدائية النواة والخلايا الحقيقية النواة','28 لماذا تحوي خلايا النبات التي تنقل الماء عكس الجاذبية ميتوكندريا أكثر؟','37 ما خصائص الإنزيمات؟','40 لماذا لا يستطيع الإنسان هضم جميع أنواع الكربوهيدرات؟']},
  {t:'خريطة العضيات',sec:'إضافات من الموقع',num:'إضافة من الموقع · القياس من الصورة',cam:{x:.5,y:.49,z:1},mode:'map',
-  txt:'صنّف الحاسوب كل نقطة في الصورة حسب لونها إلى أقرب عضية، ثم حسب نسبة ما تشغله كل عضية من <em>المقطع الظاهر</em>. اسحبي الخط بين الصورة والخريطة.',
+  txt:'صنّف الحاسوب كل نقطة في الصورة حسب لونها إلى أقرب عضية، ثم حسب نسبة ما تشغله كل عضية من <em>المقطع الظاهر</em>.',
   hot:[],lab:[],
   notes:['هذا قياس للنموذج المرسوم، وليس للخلية الحقيقية','استُخدم برنامج لفرز الألوان (OpenCV)']},
  {t:'من الميكرو إلى النانو',num:'إضافة من الموقع · مقارنة الأحجام',cam:{x:.5,y:.5,z:1},mode:'scale',
-  txt:'اسحبي المقياس أسفل الصورة. النانو يساوي واحدًا من البليون من المتر <bdi dir="ltr">(10⁻⁹ m)</bdi>، ومعظم خلايا الإنسان يتراوح قطرها بين 10,000–20,000 nm.',
+  txt:'النانو يساوي واحدًا من البليون من المتر <bdi dir="ltr">(10⁻⁹ m)</bdi>، ومعظم خلايا الإنسان يتراوح قطرها بين 10,000–20,000 nm.',
   hot:[],lab:[],
   notes:['1 ميكرومتر = 1000 نانومتر']},
  {t:'اختبار العضيات',num:'إضافة من الموقع',cam:{x:.5,y:.49,z:1},f3:{dist:32,phi:.95},mode:'quiz',
@@ -715,15 +737,17 @@ function applyView(c){
   const v = curView;
   $('#blab b').textContent = v === 'lab' ? 'النشاط' : v === 'zoom' ? 'نظرة مقرّبة' : v === '3d' ? (c.mode === 'plant' ? 'حيوانية ⟷ نباتية' : 'النموذج المجسّم') : (c.mode === 'plant' ? 'حيوانية ⟷ نباتية' : c.mode === 'map' ? 'خريطة العضيات' : 'الخلية الحيوانية');
   $('#zv').style.display = v === 'zoom' ? 'block' : 'none'; if(v === 'zoom') buildZoom(c);
-  ['#sl','#sv'].forEach(k => $(k).style.visibility = v === 'lab' ? 'hidden' : '');
+  const sc = c.mode === 'scale'; $('#sl').style.display = sc ? '' : 'none'; $('#sv').style.display = sc ? '' : 'none'; $('#zbtn').style.display = (v === 'lab' || sc) ? 'none' : '';
+  rot.tx = 0; rot.ty = 0;
   $('#lb').style.display = v === 'lab' ? 'block' : 'none'; if(v === 'lab'){ $('#lb').scrollTop = 0; BD[c.board]?.stage($('#lb')); }
   ['plant','map','still','amb'].forEach(k => $('#' + k).style.visibility = v === 'img' ? '' : 'hidden');
+  $('#tw').style.display = v === 'img' ? '' : 'none';
   $('#divh').style.display = (v === 'img' && (c.mode === 'plant' || c.mode === 'map')) ? 'block' : 'none';
   $('#scalebar').style.display = v === 'img' ? '' : 'none';
   show3d(v === '3d', c);
 }
 /* close-up view: a ChatGPT render with its parts named */
-const ZW = 1448, ZH = 1086; let zs = {x:.5, y:.5, z:1, tx:.5, ty:.5}, zsel = -1, zspots = [];
+const ZW = 1448, ZH = 1086; let ZX = 0, ZY = 0, ZS2 = 1; let zs = {x:.5, y:.5, z:1, tx:.5, ty:.5}, zsel = -1, zspots = [];
 function buildZoom(c){
   $('#zimgEl').src = `media/zoom/${c.z}.webp`; zs = {x:.5, y:.5, z:1, tx:.5, ty:.5}; zsel = -1;
   const lay = $('#zlab'); lay.innerHTML = ''; zspots = (Z[c.z] || []).map((d, i) => {
@@ -738,9 +762,9 @@ function pickSpot(i){ zsel = i; const d = zspots[i].d; sfx.pop(); userZ = Math.m
     <h3><span class="sw" style="background:var(--gold)"></span>${d.ar}</h3><div class="en">${d.en}</div><p>${d.fn}</p></div>`; }
 function drawZoom(dt){
   const mob = VW < 700, foot = mob ? 64 : 92, base = Math.min(VW/ZW, (VH - foot)/ZH)*.96;
-  if(userZ <= 1.02 && !pan){ zs.tx = .5; zs.ty = .5; }
+  if(userZ <= 1.02){ zs.tx = .5; zs.ty = .5; }
   const k = 1 - Math.exp(-dt*3.2); zs.z += (userZ - zs.z)*k; zs.x += (zs.tx - zs.x)*k; zs.y += (zs.ty - zs.y)*k;
-  const S2 = base*zs.z*(1 + .004*Math.sin(breath*1.3)), X = VW/2 - zs.x*ZW*S2, Y = (VH - foot)/2 - zs.y*ZH*S2;
+  const S2 = base*zs.z; ZX = 0; ZS2 = S2; const X = VW/2 - zs.x*ZW*S2, Y = (VH - foot)/2 - zs.y*ZH*S2; ZX = X; ZY = Y;
   $('#zimgEl').style.transform = `translate(${X}px,${Y}px) scale(${S2})`;
   const now = performance.now();
   zspots.forEach((p, i) => { const x = X + p.d.x/100*ZW*S2, y = Y + p.d.y/100*ZH*S2;
@@ -795,9 +819,7 @@ function renderExtra(){
     return;
   }
   if(m === 'quiz') return;
-  ex.innerHTML = curView === 'zoom' ? `<div class="hint">اضغطي على أي <b>نقطة</b> في الصورة لتعرفي اسم الجزء ووظيفته، واستخدمي <b>عجلة الفأرة</b> للتقريب.</div>`
-    : use3d(c) ? `<div class="hint"><b>اسحبي بالفأرة</b> لتدوير الخلية، و<b>عجلة الفأرة</b> للتقريب والتبعيد، واضغطي على أي عضية لتظهر بطاقتها.</div>`
-    : `<div class="hint">اضغطي على أي <b>نقطة بيضاء</b> في الصورة، واستخدمي <b>عجلة الفأرة</b> للتقريب والتبعيد، و<b>اسحبي</b> لتحريك الصورة.</div>`;
+  ex.innerHTML = '';
 }
 function fmtSize(um){ return um >= 1 ? (um >= 10 ? um.toFixed(0) : um.toFixed(1)) + ' µm' : (um*1000 >= 10 ? (um*1000).toFixed(0) : (um*1000).toFixed(1)) + ' nm'; }
 
@@ -890,7 +912,7 @@ function dMove(e){ const r = vp.getBoundingClientRect(); const [x0] = scr(0,0), 
 divh.querySelector('.knob').addEventListener('pointerdown', e => { dragD = true; e.target.setPointerCapture(e.pointerId); sfx.tick(); });
 window.addEventListener('pointermove', e => dragD && dMove(e));
 window.addEventListener('pointerup', () => dragD = false);
-vp.addEventListener('pointerdown', e => { const m = CH[ci].mode; if((m === 'plant' || m === 'map') && !e.target.closest('.hs')){ dragD = true; dMove(e); } });
+vp.addEventListener('pointerdown', e => { const m = CH[ci].mode; if(curView === 'img' && (m === 'plant' || m === 'map') && !e.target.closest('.hs')){ dragD = true; dMove(e); } });
 
 /* ---------- play / pause ---------- */
 function setPlay(p){ playing = p;
@@ -905,7 +927,7 @@ function frame(now){
   cam.x += (goal.x - cam.x)*k; cam.y += (goal.y - cam.y)*k; cam.z += (goal.z - cam.z)*k;
   divX += (divT - divX)*(dragD ? 1 : 1 - Math.exp(-dt*2.4));
   const base = fitBase(); const mob = VW < 700;
-  if(playing) breath += dt; S = base*cam.z*(1 + 0.0045*Math.sin(breath*1.3));
+  S = base*cam.z;
   TX = VW/2 - cam.x*IW*S; TY = (VH - (mob? 64 : 92))/2 - cam.y*IH*S;
   camEl.style.transform = `translate(${TX}px,${TY}px) scale(${S})`;
   // divider: left side shows the plant / the map
@@ -951,7 +973,9 @@ function frame(now){
   }
   drawOverlay(now, t);
   if(curView === 'zoom') drawZoom(dt);
-  ambient(dt);
+  // turn: picture and close-up follow the mouse
+  const kr = 1 - Math.exp(-dt*16); rot.x += (rot.tx - rot.x)*kr; rot.y += (rot.ty - rot.y)*kr;
+  const tf = `perspective(1700px) rotateX(${rot.x.toFixed(2)}deg) rotateY(${rot.y.toFixed(2)}deg)`; $('#tw').style.transform = tf; $('#zt').style.transform = tf;
   requestAnimationFrame(frame);
 }
 /* the living cell: specks of cytoplasm drift on a slow swirl inside the cut surface (picture px, 1600 x 1200) */
@@ -1018,20 +1042,39 @@ vp.addEventListener('touchend', e => { if(sx === null || dragD || use3d() || cur
 vp.addEventListener('click', e => { if(vp.dataset.justPanned) return; if(e.target.closest('.hs') || ['plant','map','scale'].includes(CH[ci].mode||'') || use3d() || curView === 'lab') return; if(userZ > 1 || cam.z > CH[ci].cam.z + .05){ tgt = {...CH[ci].cam}; userZ = 1; setSlider(); } });
 
 vp.addEventListener('wheel', e => { if(use3d() || curView === 'lab' || CH[ci].mode === 'scale') return; e.preventDefault();
-  userZ = Math.max(1, Math.min(4, userZ*(e.deltaY > 0 ? .9 : 1.1))); setSlider(); }, {passive:false});
-let pan = null;
+  const r = vp.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const nz = clamp(userZ*(e.deltaY > 0 ? 1/1.15 : 1.15), 1, 5), k = 1 - userZ/nz;
+  if(curView === 'img'){ const px = (mx - TX)/(IW*S), py = (my - TY)/(IH*S);
+    tgt.x = clamp(tgt.x + (px - tgt.x)*k, .05, .95); tgt.y = clamp(tgt.y + (py - tgt.y)*k, .05, .95); if(nz <= 1.001){ tgt.x = CH[ci].cam.x; tgt.y = CH[ci].cam.y; } }
+  else if(curView === 'zoom'){ const px = (mx - ZX)/(ZW*ZS2), py = (my - ZY)/(ZH*ZS2);
+    zs.tx = clamp(zs.tx + (px - zs.tx)*k, .05, .95); zs.ty = clamp(zs.ty + (py - zs.ty)*k, .05, .95); }
+  userZ = nz; setSlider(); }, {passive:false});
+const rot = {x:0, y:0, tx:0, ty:0}; let turn = null;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function resetView(){ userZ = 1; setSlider(); tgt = {...CH[ci].cam}; rot.tx = 0; rot.ty = 0; zs.tx = .5; zs.ty = .5; }
 vp.addEventListener('pointerdown', e => {
-  if(e.target.closest('.hs') || dragD || !['img','zoom'].includes(curView)) return;
+  if(e.button !== 0 || e.target.closest('.hs') || e.target.closest('#divh') || !['img','zoom'].includes(curView)) return;
   if(curView === 'img' && ['plant','map','scale'].includes(CH[ci].mode || '')) return;
-  pan = {x:e.clientX, y:e.clientY, tx:tgt.x, ty:tgt.y, zx:zs.tx, zy:zs.ty, moved:false};
+  turn = {x:e.clientX, y:e.clientY, ry:rot.ty, rx:rot.tx, moved:false}; vp.setPointerCapture?.(e.pointerId);
 });
-window.addEventListener('pointermove', e => { if(!pan) return; const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
-  if(Math.hypot(dx, dy) > 6) pan.moved = true; if(!pan.moved) return;
-  if(curView === 'img'){ if(userZ < 1.05 && tgt.z < 1.05){ userZ = 1.6; setSlider(); }
-    tgt.x = Math.max(.05, Math.min(.95, pan.tx - dx/(IW*S))); tgt.y = Math.max(.05, Math.min(.95, pan.ty - dy/(IH*S))); }
-  else { if(userZ < 1.05){ userZ = 1.6; setSlider(); } const k = ZW*Math.min(VW/ZW, VH/ZH)*userZ;
-    zs.tx = Math.max(.05, Math.min(.95, pan.zx - dx/k)); zs.ty = Math.max(.05, Math.min(.95, pan.zy - dy/(k*ZH/ZW))); } });
-window.addEventListener('pointerup', () => { if(pan && pan.moved) vp.dataset.justPanned = 1; pan = null; setTimeout(() => delete vp.dataset.justPanned, 50); });
+vp.addEventListener('pointermove', e => { if(!turn) return; const dx = e.clientX - turn.x, dy = e.clientY - turn.y;
+  if(!turn.moved && Math.hypot(dx, dy) < 4) return; turn.moved = true; vp.classList.add('grab');
+  rot.ty = clamp(turn.ry - dx*.28, -55, 55); rot.tx = clamp(turn.rx + dy*.18, -30, 30); });
+const endTurn = () => { if(turn && turn.moved){ vp.dataset.justPanned = 1; setTimeout(() => delete vp.dataset.justPanned, 60); } turn = null; vp.classList.remove('grab'); };
+vp.addEventListener('pointerup', endTurn); vp.addEventListener('pointercancel', endTurn);
+vp.addEventListener('dblclick', e => { if(!e.target.closest('.hs')) { resetView(); sfx.tick(); } });
+$('#zIn').onclick = () => { userZ = clamp(userZ*1.3, 1, 5); setSlider(); sfx.tick(); };
+$('#zOut').onclick = () => { userZ = clamp(userZ/1.3, 1, 5); if(userZ <= 1.01) resetView(); setSlider(); sfx.tick(); };
+$('#zReset').onclick = () => { resetView(); sfx.tick(); };
+/* navigation: previous, next, contents */
+$('#prevB').onclick = () => go(ci - 1); $('#nextB').onclick = () => go(ci + 1);
+function buildToc(){ let h = '', sec = 'بداية الفصل';
+  h += `<div class="tocs">${nb(sec)}</div>`;
+  CH.forEach((c, i) => { if(c.sec) h += `<div class="tocs">${nb(c.sec)}</div>`;
+    h += `<button class="toci${i === ci ? ' on' : ''}" data-i="${i}"><span>${String(i).padStart(2,'0')}</span>${nb(c.t)}</button>`; });
+  $('#tocList').innerHTML = h; $('#tocList').querySelectorAll('.toci').forEach(b => b.onclick = () => { $('#toc').classList.remove('on'); go(+b.dataset.i); }); }
+$('#tocB').onclick = () => { buildToc(); $('#toc').classList.add('on'); sfx.tick(); };
+$('#tocX').onclick = () => $('#toc').classList.remove('on'); $('#toc').onclick = e => { if(e.target.id === 'toc') $('#toc').classList.remove('on'); };
 /* ---------- start ---------- */
 const by = qs.get('name') || qs.get('by') || 'ريفال نادر الرشيدي'; const school = qs.get('school');
 $('#introBy').textContent = 'عمل الطالبة: ' + by + (school ? ' · ' + school : ''); $('#byline').textContent = 'عمل الطالبة: ' + by; $('#credit').textContent = 'عمل الطالبة: ' + by;
