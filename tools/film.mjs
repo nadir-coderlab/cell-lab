@@ -7,7 +7,7 @@ const out = process.argv[3] || '../work/film';
 const W = 1080, H = 1350;
 fs.rmSync(out + '/frames', {recursive:true, force:true}); fs.mkdirSync(out + '/frames', {recursive:true});
 
-const b = await chromium.launch({channel:'chrome', args:['--autoplay-policy=no-user-gesture-required']});
+const b = await chromium.launch({channel:'chrome', args:['--autoplay-policy=no-user-gesture-required','--use-angle=metal','--enable-gpu']});
 const p = await b.newPage({viewport:{width:W, height:H}, deviceScaleFactor:1});
 await p.goto(url + '?film=1#0', {waitUntil:'networkidle'});
 await p.addStyleTag({content:`
@@ -29,7 +29,8 @@ await p.waitForTimeout(1500);
 const cdp = await p.context().newCDPSession(p);
 const frames = [];
 cdp.on('Page.screencastFrame', async f => {
-  frames.push({t: f.metadata.timestamp, data: f.data});
+  const name = `frames/${String(frames.length).padStart(5,'0')}.jpg`;
+  fs.writeFileSync(`${out}/${name}`, Buffer.from(f.data, 'base64')); frames.push({t: f.metadata.timestamp, name});
   cdp.send('Page.screencastFrameAck', {sessionId: f.sessionId}).catch(() => {});
 });
 const clock0 = await p.evaluate(() => [Date.now(), performance.now()]);
@@ -53,30 +54,40 @@ async function pill(i){ const r = await p.evaluate(i => { const e = document.que
   await click(r2[0], r2[1], 650); }
 async function drag(x0, y0, path){ await glide(x0, y0, 600); await p.mouse.down(); for(const [x, y, ms] of path) await glide(x, y, ms); await p.mouse.up(); }
 
-// ---- the tour (~48 s)
+// ---- the tour (~60 s after the speed-up)
 await p.mouse.move(cx, cy);
 await wait(1800);
-await hot('nucleus'); await wait(2200);
-await hot('mito'); await wait(2000);
-await pill(2); await wait(2800);                       // nucleus close-up
-await pill(4); await wait(2600);                       // protein journey
-await hot('golgi', 600); await wait(2200);
-await pill(5); await wait(2800);                       // mitochondria
-await pill(7); await wait(1400);                       // animal vs plant
+await hot('nucleus'); await wait(2000);
+await hot('mito'); await wait(1800);
+await pill(1); await wait(2600);                       // the 3D model
+await p.evaluate(() => CELL.C3?.setAuto(false));
+await drag(W*.62, H*.32, [[W*.22, H*.34, 1700], [W*.7, H*.24, 1700], [W*.45, H*.36, 900]]);
+await wait(600);
+{ const b = await p.evaluate(() => { const e = document.querySelector('.seg button[data-m=plant]'); e.scrollIntoView({block:'center'}); const r = e.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; });
+  if (b[1] < H) await click(b[0], b[1], 700); else await p.evaluate(() => document.querySelector('.seg button[data-m=plant]').click()); }
+await wait(1600);
+await drag(W*.3, H*.3, [[W*.75, H*.3, 1900]]);
+await wait(1500);
+await p.evaluate(() => window.scrollTo(0, 0));
+await pill(3); await wait(2600);                       // nucleus close-up
+await pill(5); await wait(2600);                       // protein journey
+await hot('golgi', 600); await wait(2000);
+await pill(6); await wait(2600);                       // mitochondria
+await pill(8); await wait(1400);                       // animal vs plant
 { const [dx, dy] = await p.evaluate(() => CELL.divScreen()); await drag(dx, dy, [[W*.22, dy, 1100], [W*.78, dy, 1500], [W*.5, dy, 700]]); }
 await wait(1200);
-await pill(8); await wait(1300);                       // organelle map
+await pill(9); await wait(1300);                       // organelle map
 { const [dx, dy] = await p.evaluate(() => CELL.divScreen()); await drag(dx, dy, [[W*.75, dy, 1100], [W*.45, dy, 900]]); }
 await wait(1200);
-await pill(9); await wait(1400);                       // chemistry
+await pill(10); await wait(1400);                      // chemistry
 { const r = await p.evaluate(() => [...document.querySelectorAll('.lg')].map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width*.6, b.top + b.height/2]; }));
   if (r[1][1] < H) { await click(r[1][0], r[1][1], 700); await wait(1700); }
   if (r[2][1] < H) { await click(r[2][0], r[2][1], 500); await wait(1700); } }
-await pill(10); await wait(1200);                      // micro to nano
+await pill(11); await wait(1200);                      // micro to nano
 { const s = await p.evaluate(() => { const b = document.querySelector('#sl').getBoundingClientRect(); return [b.left, b.right, b.top + b.height/2]; });
   await drag(s[1] - 4, s[2], [[s[0] + (s[1]-s[0])*.62, s[2], 1500], [s[0] + (s[1]-s[0])*.3, s[2], 1500], [s[0] + 3, s[2], 1300]]); }
 await wait(1600);
-await pill(11); await wait(1300);                      // quiz
+await pill(12); await wait(1300);                      // quiz
 await hot('nucleus', 700); await wait(1700);
 await hot('mito', 700); await wait(1700);
 await hot('golgi', 700); await wait(1700);
@@ -91,7 +102,7 @@ await b.close();
 const t0 = frames[0].t;
 let list = 'ffconcat version 1.0\n';
 frames.forEach((f, i) => {
-  const name = `frames/${String(i).padStart(5,'0')}.jpg`; fs.writeFileSync(`${out}/${name}`, Buffer.from(f.data, 'base64'));
+  const name = f.name;
   const d = (i < frames.length - 1 ? frames[i+1].t : f.t + 1/30) - f.t;
   list += `file '${name}'\nduration ${Math.max(0.001, d).toFixed(4)}\n`;
 });

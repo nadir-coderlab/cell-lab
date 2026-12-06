@@ -157,6 +157,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #scalebar i{display:block;height:5px;background:#fff;border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 #scalebar b{font:700 13px var(--mono);direction:ltr;text-shadow:0 1px 4px #000}
 
+#v3d{position:absolute;inset:0;display:none;z-index:2;background:#000}
+.seg{display:flex;gap:6px;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);align-self:flex-start}
+.seg button{padding:8px 16px;border-radius:999px;font:600 15px Thm;color:#c3c8cc}
+.seg button.on{background:var(--gold);color:#16120a}
 #divh{position:absolute;top:0;bottom:0;width:0;z-index:2;display:none}
 #divh:before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:rgba(255,255,255,.9);box-shadow:0 0 14px rgba(255,255,255,.5)}
 #divh .knob{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:ew-resize;pointer-events:auto;box-shadow:0 4px 18px rgba(0,0,0,.5)}
@@ -207,6 +211,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   #notes{bottom:70px;width:calc(100% - 20px);left:10px}
   .pill{height:34px;font-size:13.5px;padding:0 12px}
   .credit .keys{display:none}
+  #credit{display:none}
 }
 </style>
 </head>
@@ -218,7 +223,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <h2 id="chTitle"></h2>
     <div id="chText"></div>
     <div id="extra"></div>
-    <div class="credit"><span id="byline">رحلة داخل الخلية</span><span class="keys">← → الفصول · مسافة تشغيل · N ملاحظات · F ملء الشاشة</span></div>
+    <div class="credit"><span id="byline">عمل الطالبة: ريفال نادر الرشيدي</span><span class="keys">الأسهم للتنقل · N الملاحظات · F ملء الشاشة</span></div>
   </section>
 
   <section id="stageWrap">
@@ -232,9 +237,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <div class="vig"></div>
       <svg id="ov"></svg>
       <div id="hsLayer"></div>
+      <div id="v3d"></div>
       <div id="divh"><span class="sidel"></span><span class="sider"></span><div class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
     </div>
-    <div id="chips"><span class="chip"><span class="r">●</span> <span id="live">حيّة</span></span><span class="chip" id="zchip">×1.0</span></div>
+    <div id="chips"><span class="chip"><span class="r">●</span> <span id="live">حيّة</span></span><span class="chip" id="zchip">×1.0</span><span class="chip" id="credit">عمل الطالبة: ريفال نادر الرشيدي</span></div>
     <div id="tools">
       <button class="tb" id="bNotes" title="ملاحظات المقدّمة (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></button>
       <button class="tb" id="bSound" title="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
@@ -257,10 +263,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="in">
     <div class="k">أحياء · الفصل 8 · <bdi dir="ltr">8-1</bdi> التراكيب الخلوية والعضيات</div>
     <h1>رحلة داخل الخلية</h1>
-    <p>خلية حيوانية مقطوعة نصين، وحيّة. اضغط على أي عضية تعرف وظيفتها، قرّب لين تشوف الميتوكوندريا، وقارنها بالخلية النباتية.</p>
-    <div class="by" id="introBy"></div>
-    <button class="btn go" id="go">ابدأ الرحلة <svg width="18" height="18" viewBox="0 0 24 24" fill="#16120a"><path d="M16 5v14L5 12z"/></svg></button>
-    <small>يشتغل على الجوال والكمبيوتر وشاشة الفصل</small>
+    <p>خلية حيوانية مقطوعة لنرى ما بداخلها. اضغطي على أي عضية لتعرفي وظيفتها، وقرّبي الصورة، وقارنيها بالخلية النباتية، وأديري النموذج المجسّم من كل الزوايا.</p>
+    <div class="by" id="introBy">عمل الطالبة: ريفال نادر الرشيدي</div>
+    <button class="btn go" id="go">ابدئي الرحلة <svg width="18" height="18" viewBox="0 0 24 24" fill="#16120a"><path d="M16 5v14L5 12z"/></svg></button>
+    <small>يعمل على الجوال والحاسوب وشاشة الفصل</small>
   </div>
 </div>
 <div id="toast"></div>
@@ -277,144 +283,148 @@ const IW = 1600, IH = 1200;
 
 const H = {
  membrane:{x:16,y:78,lx:-120,ly:40,ar:'الغشاء البلازمي',en:'Plasma membrane',c:'#ff8c6e',
-   fn:'حدود الخلية. طبقتان من الدهون المفسفرة تتحرك فيهما بروتينات، فيسمح بدخول ما تحتاجه الخلية ويمنع غيره: <em>اختياري النفاذية</em>.',
-   ana:'زي بوابة المدرسة: الحارس يقرر مين يدخل ومين يطلع.',rows:[['السماكة الحقيقية','7–10 nm'],['النموذج','الفسيفساء السائل']],where:'both'},
+   fn:'حاجز خاص يساعد على ضبط ما يدخل إلى الخلية وما يخرج منها، ويتكوّن من <em>طبقتين من الدهون المفسفرة</em> تتحرك فيهما البروتينات، فهو <em>اختياري النفاذية</em>.',
+   ana:'يشبه بوابة المصنع التي تسمح بدخول بعض المواد وتمنع غيرها.',rows:[['السُّمك الحقيقي','7–10 nm'],['النموذج','الفسيفساء السائل']],where:'both'},
  cytoplasm:{x:81,y:57,lx:110,ly:40,ar:'السيتوبلازم',en:'Cytoplasm',c:'#5ed1c8',
-   fn:'المادة الهلامية اللي تملأ الخلية وتسبح فيها العضيات. معظمها ماء، وفيها تحدث كثير من التفاعلات الكيميائية.',
-   ana:'زي أرضية المصنع: كل الأقسام موجودة فيها.',rows:[['نسبة الماء','≈ 70%']],where:'both'},
+   fn:'البيئة شبه السائلة داخل الغشاء البلازمي، ومعظمها ماء، وتوجد فيها العضيات، وتحدث فيها كثير من التفاعلات الكيميائية.',
+   ana:'يشبه أرضية المصنع التي تقع فيها جميع الأقسام.',rows:[['نسبة الماء','نحو 70%']],where:'both'},
  cytoskeleton:{x:74,y:74,lx:90,ly:70,ar:'الهيكل الخلوي',en:'Cytoskeleton',c:'#e8eef0',
-   fn:'شبكة من ألياف وأنابيب بروتينية دقيقة تدعم شكل الخلية، وتشتغل كطرق تتحرك عليها العضيات والحويصلات.',
-   ana:'زي أعمدة المبنى وممراته في نفس الوقت.',rows:[['الأنابيب الدقيقة','≈ 25 nm'],['الخيوط الدقيقة','≈ 7 nm']],where:'both'},
+   fn:'شبكة مكوّنة من خيوط بروتينية طويلة تدعم الخلية وتعطيها شكلها وتثبّت العضيات داخلها، وتتكوّن من <em>الأنيبيبات الدقيقة</em> و<em>الخيوط الدقيقة</em>.',
+   ana:'يشبه هيكل المبنى وممراته معًا.',rows:[['الأنيبيبات الدقيقة','≈ 25 nm'],['الخيوط الدقيقة','≈ 7 nm']],where:'both'},
  nucleus:{x:31,y:31,lx:-110,ly:-60,ar:'النواة',en:'Nucleus',c:'#b062ec',
-   fn:'مركز التحكم في الخلية. فيها المادة الوراثية DNA على شكل <em>كروماتين</em>، ويحيط بها غلاف نووي مزدوج فيه ثقوب تمر منها المواد.',
-   ana:'زي مكتب المدير: فيه الخطط، ومنه تطلع التعليمات.',rows:[['في الصورة (مرجع القياس)','6.0 µm'],['الحقيقي','5–10 µm']],where:'both'},
+   fn:'التركيب الذي <em>ينظّم عمليات الخلية</em>، وفيه DNA الذي يخزّن المعلومات المستخدمة في بناء البروتينات على صورة <em>كروماتين</em>، ويحيط به <em>غلاف نووي</em> مزدوج فيه ثقوب.',
+   ana:'تشبه مكتب مدير المصنع الذي تصدر منه التعليمات.',rows:[['في الصورة (مرجع القياس)','6.0 µm'],['الحقيقي','5–10 µm']],where:'both'},
  nucleolus:{x:40,y:39,lx:90,ly:-80,ar:'النوية',en:'Nucleolus',c:'#ff3caa',
-   fn:'منطقة داخل النواة تُصنع فيها الرايبوسومات.',
-   ana:'زي ورشة صغيرة داخل مكتب المدير تجهّز العمال.',rows:[['في الصورة','2.2 µm'],['الحقيقي','1–3 µm']],where:'both'},
+   fn:'تركيب داخل النواة، وهو موقع إنتاج <em>الرايبوسومات</em>.',
+   ana:'تشبه ورشة داخل مكتب المدير تجهّز العمّال.',rows:[['في الصورة','2.2 µm'],['الحقيقي','1–3 µm']],where:'both'},
  ribosome:{x:42.5,y:58.3,lx:-60,ly:80,ar:'الرايبوسومات',en:'Ribosomes',c:'#3b4bb5',
-   fn:'أصغر العضيات، وفيها <em>تُصنع البروتينات</em>. بعضها حر في السيتوبلازم وبعضها ملتصق على الشبكة الإندوبلازمية الخشنة.',
-   ana:'زي العمّال اللي يركّبون المنتج قطعة قطعة.',rows:[['الحجم الحقيقي','≈ 25 nm'],['لها غشاء؟','لا']],where:'both'},
+   fn:'عضيات تساعد الخلية على <em>صنع البروتين</em>، وتتكوّن من RNA والبروتين، ولا يحيط بها غشاء. بعضها حرّ في السيتوبلازم، وبعضها مرتبط بالشبكة الإندوبلازمية.',
+   ana:'تشبه العمّال الذين يركّبون المنتج.',rows:[['الحجم الحقيقي','≈ 25 nm'],['يحيط بها غشاء؟','لا']],where:'both'},
  rer:{x:24,y:49,lx:-130,ly:0,ar:'الشبكة الإندوبلازمية الخشنة',en:'Rough ER',c:'#2e6eff',
-   fn:'أغشية مطوية متصلة بالغلاف النووي، سطحها مغطّى بالرايبوسومات فيبان <em>خشن</em>. تُصنع عليها البروتينات وتُنقل داخلها.',
-   ana:'زي خط الإنتاج في المصنع.',rows:[['السطح','عليه رايبوسومات']],where:'both'},
+   fn:'نظام من أكياس وقنوات متصلة ومتداخلة يحيط به غشاء، ترتبط به الرايبوسومات فيبدو سطحه <em>خشنًا</em>، ويُبنى عليه البروتين.',
+   ana:'تشبه خط الإنتاج في المصنع.',rows:[['السطح','عليه رايبوسومات']],where:'both'},
  ser:{x:52,y:63,lx:40,ly:90,ar:'الشبكة الإندوبلازمية الملساء',en:'Smooth ER',c:'#50e6ff',
-   fn:'أنابيب بلا رايبوسومات، فيبان سطحها <em>أملس</em>. تصنع الدهون وتساعد في التخلص من المواد السامة.',
-   ana:'زي قسم صناعة الزيوت وتنقية المواد.',rows:[['السطح','بدون رايبوسومات']],where:'both'},
+   fn:'جزء من الشبكة الإندوبلازمية <em>لا ترتبط به رايبوسومات</em>، يبني الكربوهيدرات المعقدة والدهون، ويخلّص خلايا الكبد من المواد السامة.',
+   ana:'تشبه قسم تصنيع الزيوت والتنقية.',rows:[['السطح','لا رايبوسومات عليه']],where:'both'},
  golgi:{x:70,y:46,lx:120,ly:-70,ar:'جهاز جولجي',en:'Golgi apparatus',c:'#ffce30',
-   fn:'أكياس غشائية مسطحة فوق بعض، <em>تعدّل البروتينات وترتبها وتغلّفها</em> في حويصلات ثم ترسلها لمكانها داخل الخلية أو خارجها.',
-   ana:'زي مكتب البريد: يغلّف الطرود ويكتب العنوان ويرسلها.',rows:[['في الصورة','4.8 µm'],['الحقيقي','1–3 µm']],where:'both'},
+   fn:'مجموعة من الأغشية المتراصّة <em>تعدّل البروتينات وترتّبها وتغلّفها</em> في حويصلات لتوصيلها إلى أماكنها.',
+   ana:'يشبه قسم التغليف والشحن في المصنع.',rows:[['في الصورة','4.8 µm'],['الحقيقي','1–3 µm']],where:'both'},
  vesicle:{x:73.7,y:57.4,lx:130,ly:40,ar:'الحويصلات',en:'Vesicles',c:'#ffe08a',
-   fn:'أكياس صغيرة محاطة بغشاء تنقل المواد بين العضيات، أو تطلعها برّا الخلية.',
-   ana:'زي سيارات التوصيل.',rows:[['الحقيقي','50–100 nm']],where:'both'},
- mito:{x:46,y:75,lx:-40,ly:90,ar:'الميتوكوندريا',en:'Mitochondrion',c:'#ff4834',
-   fn:'تحوّل الطاقة المخزنة في الغذاء (الجلوكوز) إلى طاقة تستخدمها الخلية (ATP). غشاؤها الداخلي مطوي على شكل <em>أعراف</em> ليزيد المساحة.',
-   ana:'زي محطة الكهرباء في المدينة.',rows:[['في الصورة','3.3 µm'],['الحقيقي','1–4 µm'],['خلية العضلة فيها','آلاف']],where:'both'},
+   fn:'أكياس صغيرة محاطة بغشاء تنقل المواد، وتلتحم حويصلات جهاز جولجي بالغشاء البلازمي لتُطلق البروتينات خارج الخلية.',
+   ana:'تشبه شاحنات التوصيل.',rows:[['الحقيقي','50–100 nm']],where:'both'},
+ mito:{x:46,y:75,lx:-40,ly:90,ar:'الميتوكندريا',en:'Mitochondrion',c:'#ff4834',
+   fn:'عضيات تحوّل جزيئات المواد المغذية، وخصوصًا السكريات، إلى <em>طاقة قابلة للاستخدام</em>، ولها غشاء خارجي وغشاء داخلي كثير الطيّات.',
+   ana:'تُسمّى مصانع الطاقة في الخلية، وتشبه محطة الكهرباء.',rows:[['في الصورة','3.3 µm'],['الحقيقي','1–4 µm'],['في خلية العضلة','بالآلاف']],where:'both'},
  lysosome:{x:33.5,y:74,lx:-110,ly:60,ar:'الأجسام المحللة',en:'Lysosomes',c:'#46e26e',
-   fn:'حويصلات فيها <em>إنزيمات هاضمة</em> تحلّل الفضلات والعضيات التالفة والبكتيريا اللي تدخل الخلية.',
-   ana:'زي فريق النظافة وإعادة التدوير.',rows:[['في الصورة','0.9 µm'],['الحقيقي','0.1–1.2 µm']],where:'animal'},
+   fn:'حويصلات تحتوي على مواد <em>تهضم العضيات وجزيئات المواد المغذية الزائدة</em> في الخلية، وتهضم البكتيريا والفيروسات التي تدخلها.',
+   ana:'تشبه فريق النظافة وإعادة التدوير.',rows:[['في الصورة','0.9 µm'],['الحقيقي','0.1–1.2 µm']],where:'animal'},
  centriole:{x:61,y:29,lx:110,ly:-60,ar:'المريكزات',en:'Centrioles',c:'#ecd6aa',
-   fn:'زوج من أسطوانات أنابيب دقيقة متعامدة، تساعد في تنظيم الخلية أثناء <em>الانقسام</em>. موجودة في الخلية الحيوانية.',
-   ana:'زي منظّم الطابور يوم الانقسام.',rows:[['كل أسطوانة','9 مجموعات أنابيب'],['الطول الحقيقي','≈ 0.5 µm']],where:'animal'},
- vacuole:{x:18,y:57,lx:-100,ly:-40,ar:'الفجوة',en:'Vacuole',c:'#d9f4ff',
-   fn:'كيس غشائي يخزّن الماء والغذاء والفضلات. في الخلية الحيوانية <em>صغيرة وكثيرة</em>.',
-   ana:'زي المستودع.',rows:[['في الحيوانية','صغيرة'],['في النباتية','كبيرة مركزية']],where:'both'},
+   fn:'تتكوّن من <em>أنيبيبات دقيقة</em>، وتعمل في أثناء <em>انقسام الخلية</em>، وتوجد قرب النواة في الخلايا الحيوانية ومعظم الطلائعيات.',
+   ana:'تشبه منظّم العمل عند انقسام المصنع إلى مصنعين.',rows:[['كل مريكز','9 مجموعات أنيبيبات'],['الطول الحقيقي','≈ 0.5 µm']],where:'animal'},
+ vacuole:{x:18,y:57,lx:-100,ly:-40,ar:'الفجوات',en:'Vacuoles',c:'#d9f4ff',
+   fn:'حويصلات محاطة بغشاء <em>تخزّن المواد مؤقتًا</em> في السيتوبلازم، وبعضها يخزّن الفضلات، وهي في الخلية الحيوانية صغيرة أو غير موجودة.',
+   ana:'تشبه المستودع.',rows:[['في الحيوانية','صغيرة'],['في النباتية','كبيرة مركزية']],where:'both'},
 };
 /* the plant picture: drawn to the same outline, so the divider splits one cell from the other */
 const P = {
  wall:{x:29,y:88,lx:-110,ly:-30,ar:'الجدار الخلوي',en:'Cell wall',c:'#d8d6a2',
-   fn:'طبقة صلبة من <em>السليلوز</em> خارج الغشاء البلازمي، تدعم الخلية النباتية وتحميها وتعطيها شكلها الثابت.',
-   ana:'زي سور البيت حول الباب.',rows:[['يوجد في','النبات فقط']],where:'plant'},
+   fn:'شبكة من الألياف السميكة الصلبة تحيط بالغشاء البلازمي من الخارج، وتتكوّن من كربوهيدرات تُسمّى <em>السليلوز</em>، فتحمي الخلية وتوفّر لها الدعامة.',
+   ana:'يشبه سور المصنع.',rows:[['يوجد في','الخلية النباتية']],where:'plant'},
  chloro:{x:25,y:70,lx:-90,ly:70,ar:'البلاستيدات الخضراء',en:'Chloroplasts',c:'#7bd34a',
-   fn:'فيها صبغة <em>الكلوروفيل</em> الخضراء، وتحوّل طاقة ضوء الشمس إلى غذاء (سكر) في عملية البناء الضوئي.',
-   ana:'زي ألواح الطاقة الشمسية مع مطبخ.',rows:[['يوجد في','النبات فقط']],where:'plant'},
- cvac:{x:41,y:47,lx:-60,ly:-90,ar:'الفجوة العصارية المركزية',en:'Central vacuole',c:'#d9f4ff',
-   fn:'فجوة واحدة <em>كبيرة جداً</em> مليانة ماء، تضغط على الجدار فتخلي النبات منتصب. لما تفضى يذبل النبات.',
-   ana:'زي خزان الماء في سطح البيت.',rows:[['تشغل حتى','90% من الخلية']],where:'plant'},
+   fn:'عضيات <em>تمتص الطاقة الضوئية وتحوّلها إلى طاقة كيميائية</em> بعملية البناء الضوئي، وفيها أكياس تُسمّى <em>الثايلاكويدات</em> تحتوي على الكلوروفيل.',
+   ana:'تشبه ألواح الطاقة الشمسية.',rows:[['يوجد في','الخلية النباتية']],where:'plant'},
+ cvac:{x:41,y:47,lx:-60,ly:-90,ar:'الفجوة المركزية',en:'Central vacuole',c:'#d9f4ff',
+   fn:'فجوة كبيرة تخزّن الماء والمواد، وتضغط على الجدار الخلوي فتحافظ على دعامة النبات، وإذا فقدت ماءها ذبل النبات.',
+   ana:'تشبه خزان الماء.',rows:[['تشغل','حتى 90% من حجم الخلية']],where:'plant'},
  pnucleus:{x:22,y:31,lx:-80,ly:-60,ar:'النواة',en:'Nucleus',c:'#b062ec',same:'nucleus'},
- pmito:{x:41,y:76,lx:-60,ly:70,ar:'الميتوكوندريا',en:'Mitochondria',c:'#ff4834',same:'mito'},
+ pmito:{x:41,y:76,lx:-60,ly:70,ar:'الميتوكندريا',en:'Mitochondria',c:'#ff4834',same:'mito'},
  pser:{x:33,y:63,lx:-90,ly:20,ar:'الشبكة الملساء',en:'Smooth ER',c:'#50e6ff',same:'ser'},
 };
 const COMP = [ // a typical animal cell by mass (Alberts, Molecular Biology of the Cell)
- {k:'water',ar:'الماء',pct:70,c:'#4fb8e6',sub:'يذيب المواد وتحدث فيه التفاعلات',hot:['cytoplasm']},
- {k:'protein',ar:'البروتينات',pct:18,c:'#f5c451',sub:'بناء الخلية والإنزيمات — تصنعها الرايبوسومات',hot:['ribosome','rer']},
- {k:'lipid',ar:'الدهون',pct:5,c:'#ff8c6e',sub:'تبني الأغشية — تصنعها الشبكة الملساء',hot:['membrane','ser']},
- {k:'carb',ar:'الكربوهيدرات',pct:2,c:'#7bd34a',sub:'وقود الطاقة — تحرقه الميتوكوندريا',hot:['mito']},
- {k:'nucleic',ar:'الأحماض النووية',pct:1.4,c:'#b062ec',sub:'DNA و RNA — المعلومات الوراثية في النواة',hot:['nucleus','nucleolus']},
+ {k:'water',ar:'الماء',pct:70,c:'#4fb8e6',sub:'مذيب تحدث فيه التفاعلات الكيميائية',hot:['cytoplasm']},
+ {k:'protein',ar:'البروتينات',pct:18,c:'#f5c451',sub:'تبني الخلية، ومنها الإنزيمات، وتصنعها الرايبوسومات',hot:['ribosome','rer']},
+ {k:'lipid',ar:'الدهون',pct:5,c:'#ff8c6e',sub:'تبني الأغشية، وتصنعها الشبكة الإندوبلازمية الملساء',hot:['membrane','ser']},
+ {k:'carb',ar:'الكربوهيدرات',pct:2,c:'#7bd34a',sub:'مصدر للطاقة، تحوّلها الميتوكندريا',hot:['mito']},
+ {k:'nucleic',ar:'الأحماض النووية',pct:1.4,c:'#b062ec',sub:'DNA و RNA: المعلومات الوراثية في النواة',hot:['nucleus','nucleolus']},
  {k:'ions',ar:'أملاح ومواد أخرى',pct:3.6,c:'#8d949a',sub:'أيونات وجزيئات صغيرة',hot:[]},
 ];
 const SIZES = [ // µm, for the micro-to-nano ruler
  {ar:'عرض شعرة الإنسان',um:80,cam:{x:.5,y:.5,z:1}},
  {ar:'خلية حيوانية (هذه الخلية)',um:17.4,cam:{x:.5,y:.5,z:1}},
  {ar:'النواة',um:6,cam:{x:.37,y:.38,z:2}},
- {ar:'الميتوكوندريا',um:2.2,cam:{x:.46,y:.75,z:3.3}},
+ {ar:'الميتوكندريا',um:2.2,cam:{x:.46,y:.75,z:3.3}},
  {ar:'جسم محلل',um:0.5,cam:{x:.335,y:.74,z:4.2}},
- {ar:'أصغر ما يشوفه المجهر الضوئي',um:0.2,cam:{x:.335,y:.74,z:4.4},micro:1},
+ {ar:'أصغر ما يميّزه المجهر الضوئي',um:0.2,cam:{x:.335,y:.74,z:4.4},micro:1},
  {ar:'فيروس الإنفلونزا',um:0.1,cam:{x:.425,y:.583,z:4.6}},
  {ar:'الرايبوسوم',um:0.025,cam:{x:.425,y:.583,z:4.8}},
- {ar:'سماكة الغشاء البلازمي',um:0.008,cam:{x:.16,y:.62,z:4.8}},
+ {ar:'سُمك الغشاء البلازمي',um:0.008,cam:{x:.16,y:.62,z:4.8}},
  {ar:'عرض جزيء DNA',um:0.002,cam:{x:.36,y:.42,z:4.8}},
 ];
 const PATH = [[41,47],[45,54],[52,50],[58,45],[65,46],[70,50],[74,57],[80,60],[86.5,61]]; // protein's road: nucleus -> RER -> Golgi -> vesicle -> membrane
 
 const CH = [
- {t:'الخلية: وحدة الحياة',num:'00 · نظرة عامة',cam:{x:.5,y:.49,z:1},
-  txt:'هذي <em>خلية حيوانية</em> مقطوعة نصين عشان نشوف داخلها. كل لون عضية لها شغل. العضيات زي أقسام مصنع صغير، كل قسم يسوي مهمة، والخلية كلها تشتغل مع بعض.',
+ {t:'الخلية: وحدة بناء المخلوقات الحية',num:'00 · نظرة عامة',cam:{x:.5,y:.49,z:1},
+  txt:'هذه <em>خلية حيوانية</em> حقيقية النواة قُطعت لنرى ما بداخلها. تحتوي الخلية على تراكيب متخصصة تُسمّى <em>العضيات</em>، ولكل عضية وظيفة محددة، وتعمل العضيات معًا كما تعمل أقسام المصنع.',
   hot:['membrane','nucleus','rer','golgi','mito','lysosome','ser','centriole'],lab:['nucleus','mito','golgi','membrane'],
-  notes:['اسألي الفصل: كم خلية تتوقعون في جسم الإنسان؟ (حوالي 30 تريليون)','الخلية الحيوانية حجمها تقريبًا 20 ميكرومتر: ما تنشاف بالعين، نحتاج مجهر','وضّحي إن الألوان للتوضيح، الخلية الحقيقية شفافة تقريبًا']},
- {t:'الغشاء والسيتوبلازم',num:'01 · الحدود والأرضية',cam:{x:.22,y:.62,z:1.8},
-  txt:'الخلية يحيطها <em>غشاء بلازمي</em> يتحكم في اللي يدخل ويطلع. داخله <em>السيتوبلازم</em>: هلام أغلبه ماء، ويقطعه <em>الهيكل الخلوي</em> اللي يدعم الشكل.',
+  notes:['اسألي الطالبات: كم خلية في جسم الإنسان؟ (نحو 30 تريليون خلية)','يبلغ قطر الخلية الحيوانية نحو 20 ميكرومترًا، فلا تُرى بالعين المجردة','الألوان للتوضيح، والخلية الحقيقية شبه شفافة']},
+ {t:'الخلية من كل الزوايا',num:'01 · نموذج مجسّم',cam:{x:.5,y:.49,z:1},mode:'3d',
+  txt:'نموذج ثلاثي الأبعاد للخلية. <em>اسحبي بالفأرة</em> أو بإصبعك لتدويرها يمينًا ويسارًا وأعلى وأسفل، واستخدمي <em>عجلة الفأرة</em> للتقريب، واضغطي على أي عضية لتعرفي اسمها ووظيفتها.',
+  hot:[],lab:['nucleus','golgi','mito','rer','membrane'],
+  notes:['أديري الخلية لتري الغشاء البلازمي يحيط بها من الأسفل','بدّلي إلى الخلية النباتية لتظهر الجدار الخلوي والبلاستيدات الخضراء والفجوة المركزية']},
+ {t:'الغشاء البلازمي والسيتوبلازم',num:'02 · الحدود والبيئة الداخلية',cam:{x:.22,y:.62,z:1.8},
+  txt:'يحيط <em>الغشاء البلازمي</em> بالخلية ويضبط ما يدخل إليها وما يخرج منها. وداخله <em>السيتوبلازم</em>، وهو بيئة شبه سائلة يدعمها <em>الهيكل الخلوي</em> المكوّن من خيوط بروتينية.',
   hot:['membrane','cytoplasm','cytoskeleton'],lab:['membrane','cytoplasm','cytoskeleton'],sel:'membrane',
-  notes:['الغشاء اختياري النفاذية: يدخل الأكسجين والغذاء، ويطلع ثاني أكسيد الكربون والفضلات','نموذج الفسيفساء السائل: الدهون تتحرك زي البحر والبروتينات زي القوارب']},
- {t:'النواة: مركز التحكم',num:'02 · النواة',cam:{x:.37,y:.37,z:2.0},
-  txt:'أكبر عضية في الخلية الحيوانية. فيها <em>DNA</em> اللي يحمل التعليمات لكل شي تسويه الخلية. داخلها <em>النوية</em> اللي تصنع الرايبوسومات.',
+  notes:['الغشاء البلازمي اختياري النفاذية','نموذج الفسيفساء السائل: طبقتان من الدهون المفسفرة تتحرك فيهما البروتينات','الهيكل الخلوي: أنيبيبات دقيقة وخيوط دقيقة']},
+ {t:'النواة: مركز التحكم',num:'03 · النواة',cam:{x:.37,y:.37,z:2.0},
+  txt:'تنظّم <em>النواة</em> عمليات الخلية، وفيها DNA الذي يخزّن المعلومات اللازمة لبناء البروتينات. ويحيط بها <em>غلاف نووي</em> مزدوج فيه ثقوب، وداخلها <em>النوية</em> التي تُنتج الرايبوسومات.',
   hot:['nucleus','nucleolus'],lab:['nucleus','nucleolus'],sel:'nucleus',
-  notes:['الغلاف النووي مزدوج وفيه ثقوب نووية','قيسنا كل الأحجام في الموقع من الصورة على أساس إن عرض النواة 6 ميكرومتر']},
- {t:'مصنع البروتين',num:'03 · الرايبوسومات والشبكة',cam:{x:.38,y:.52,z:1.5},
-  txt:'<em>الرايبوسومات</em> تصنع البروتين. الملتصقة منها على <em>الشبكة الإندوبلازمية الخشنة</em> تخليها خشنة، أما <em>الملساء</em> فبلا رايبوسومات وتصنع الدهون.',
+  notes:['الكروماتين: DNA معقد يرتبط ببروتين وينتشر داخل النواة','قيست الأحجام في الموقع من الصورة على أساس أن قطر النواة 6 ميكرومترات']},
+ {t:'بناء البروتين',num:'04 · الرايبوسومات والشبكة الإندوبلازمية',cam:{x:.38,y:.52,z:1.5},
+  txt:'<em>الرايبوسومات</em> عضيات تساعد الخلية على صنع البروتين. والرايبوسومات المرتبطة بـ<em>الشبكة الإندوبلازمية الخشنة</em> تجعل سطحها خشنًا، أما <em>الملساء</em> فلا رايبوسومات عليها، وتبني الكربوهيدرات المعقدة والدهون.',
   hot:['ribosome','rer','ser'],lab:['ribosome','rer','ser'],sel:'rer',
-  notes:['الفرق بين الخشنة والملساء: وجود الرايبوسومات','الشبكة متصلة بالغلاف النووي']},
- {t:'جولجي: مكتب البريد',num:'04 · رحلة البروتين',cam:{x:.64,y:.52,z:1.6},flow:1,
-  txt:'تابعي النقاط: البروتين يطلع من <em>الشبكة الخشنة</em>، يوصل <em>جهاز جولجي</em> يتعدّل ويتغلّف، ثم يطلع في <em>حويصلة</em> لين الغشاء.',
+  notes:['الشبكة الإندوبلازمية نظام من أكياس وقنوات متصلة ومتداخلة','الرايبوسومات الحرة تصنع بروتينات تُستخدم داخل الخلية']},
+ {t:'جهاز جولجي',num:'05 · رحلة البروتين',cam:{x:.64,y:.52,z:1.6},flow:1,
+  txt:'تابعي النقاط: يخرج البروتين من <em>الشبكة الإندوبلازمية الخشنة</em> إلى <em>جهاز جولجي</em> الذي يعدّله ويرتّبه ويغلّفه في <em>حويصلات</em> تتجه إلى الغشاء البلازمي.',
   hot:['rer','golgi','vesicle','membrane'],lab:['golgi','vesicle','rer'],sel:'golgi',
-  notes:['الترتيب: نواة ← رايبوسوم ← شبكة خشنة ← جولجي ← حويصلة ← غشاء','مثال: خلايا البنكرياس تفرز الإنسولين بهالطريقة']},
- {t:'الميتوكوندريا: محطة الطاقة',num:'05 · الطاقة',cam:{x:.46,y:.745,z:2.9},
-  txt:'تحوّل طاقة الغذاء إلى طاقة تقدر الخلية تستخدمها. غشاؤها الداخلي مطوي على شكل <em>أعراف</em> عشان تزيد المساحة وتنتج طاقة أكثر.',
+  notes:['الترتيب: النواة ← الرايبوسوم ← الشبكة الخشنة ← جهاز جولجي ← الحويصلة ← الغشاء البلازمي','تلتحم الحويصلة بالغشاء البلازمي فتُطلق البروتين خارج الخلية، مثل إفراز الإنسولين']},
+ {t:'الميتوكندريا: مصانع الطاقة',num:'06 · الطاقة',cam:{x:.46,y:.745,z:2.9},
+  txt:'تحوّل <em>الميتوكندريا</em> جزيئات المواد المغذية، وخصوصًا السكريات، إلى طاقة قابلة للاستخدام. ولها غشاء خارجي وغشاء داخلي <em>كثير الطيّات</em> يزيد مساحة السطح.',
   hot:['mito'],lab:['mito'],sel:'mito',
-  notes:['خلايا العضلات والقلب فيها ميتوكوندريا كثيرة لأنها تحتاج طاقة','لاحظوا الطيّات داخلها: هذي الأعراف']},
- {t:'النظافة والتخزين والانقسام',num:'06 · عضيات مساعدة',cam:{x:.4,y:.5,z:1.2},
-  txt:'<em>الأجسام المحللة</em> تهضم الفضلات، و<em>الفجوات</em> تخزّن، و<em>المريكزات</em> تساعد الخلية الحيوانية لما تنقسم.',
+  notes:['تكثر الميتوكندريا في خلايا العضلات والقلب لحاجتها إلى الطاقة','لاحظي الطيّات في الغشاء الداخلي']},
+ {t:'الفجوات والأجسام المحللة والمريكزات',num:'07 · عضيات أخرى',cam:{x:.4,y:.5,z:1.2},
+  txt:'<em>الفجوات</em> تخزّن المواد مؤقتًا، و<em>الأجسام المحللة</em> تهضم العضيات وجزيئات المواد الزائدة، و<em>المريكزات</em> تعمل في أثناء انقسام الخلية.',
   hot:['lysosome','vacuole','centriole'],lab:['lysosome','vacuole','centriole'],sel:'lysosome',
-  notes:['الأجسام المحللة والمريكزات في الخلية الحيوانية (غالبًا)','الفجوة صغيرة هنا، شوفوها في النباتية بالفصل الجاي']},
- {t:'حيوانية أم نباتية؟',num:'07 · المقارنة',cam:{x:.5,y:.49,z:1},mode:'plant',
-  txt:'اسحبي الخط. الخلية النباتية فيها ثلاث أشياء ما تلقينها في الحيوانية: <em>جدار خلوي</em> و<em>بلاستيدات خضراء</em> و<em>فجوة مركزية كبيرة</em>.',
+  notes:['الأجسام المحللة تهضم أيضًا البكتيريا والفيروسات التي تدخل الخلية','المريكزات توجد في الخلايا الحيوانية ومعظم الطلائعيات']},
+ {t:'خلية حيوانية أم نباتية؟',num:'08 · المقارنة',cam:{x:.5,y:.49,z:1},mode:'plant',
+  txt:'اسحبي الخط. تحتوي الخلية النباتية على تراكيب لا توجد في الخلية الحيوانية: <em>الجدار الخلوي</em> و<em>البلاستيدات الخضراء</em> و<em>فجوة مركزية كبيرة</em>.',
   hot:['golgi','lysosome','centriole','vesicle'],plant:['wall','chloro','cvac','pnucleus','pmito','pser'],lab:['wall','chloro','cvac','centriole','golgi'],sel:'chloro',
-  notes:['الخليتين بنفس الحجم والإطار عشان المقارنة تكون عادلة','لاحظوا النواة انزاحت للجنب بسبب الفجوة الكبيرة']},
- {t:'خريطة العضيات',num:'08 · قِسنا الصورة',cam:{x:.5,y:.49,z:1},mode:'map',
-  txt:'رتّبنا كل نقطة في الصورة حسب لونها لأقرب عضية، وحسبنا كم تشغل كل عضية من <em>المقطع الظاهر</em>. اسحبي الخط بين الصورة والخريطة.',
+  notes:['الخليتان بالحجم والإطار نفسيهما لتكون المقارنة عادلة','لاحظي أن النواة أُزيحت جانبًا بسبب الفجوة المركزية الكبيرة']},
+ {t:'خريطة العضيات',num:'09 · القياس من الصورة',cam:{x:.5,y:.49,z:1},mode:'map',
+  txt:'صنّف الحاسوب كل نقطة في الصورة حسب لونها إلى أقرب عضية، ثم حسب نسبة ما تشغله كل عضية من <em>المقطع الظاهر</em>. اسحبي الخط بين الصورة والخريطة.',
   hot:[],lab:[],
-  notes:['هذا قياس للنموذج المرسوم، مو للخلية الحقيقية','الأرقام من الصورة نفسها: برنامج فرز الألوان (OpenCV)']},
- {t:'كيمياء الخلية',num:'8-2 · مما تتكون الخلية؟',cam:{x:.5,y:.49,z:1},mode:'chem',
-  txt:'<em>70%</em> من وزن الخلية ماء. والباقي أغلبه مركبات عضوية: بروتينات ودهون وكربوهيدرات وأحماض نووية. اضغطي أي مركّب تشوفي وين يشتغل في الخلية.',
+  notes:['هذا قياس للنموذج المرسوم، وليس للخلية الحقيقية','استُخدم برنامج لفرز الألوان (OpenCV)']},
+ {t:'كيمياء الخلية',num:'8-2 · مكونات الخلية',cam:{x:.5,y:.49,z:1},mode:'chem',
+  txt:'يشكّل <em>الماء</em> نحو 70% من كتلة الخلية، ومعظم الباقي <em>مركبات عضوية</em>: الكربوهيدرات والدهون والبروتينات والأحماض النووية. اضغطي على أي مركّب لتري أين يعمل في الخلية.',
   hot:['cytoplasm','ribosome','rer','membrane','ser','mito','nucleus','nucleolus'],lab:[],
-  notes:['المركبات العضوية الأربعة: كربوهيدرات، دهون، بروتينات، أحماض نووية','الإنزيمات بروتينات تسرّع التفاعلات']},
- {t:'من الميكرو إلى النانو',num:'إثراء · تقنية النانو',cam:{x:.5,y:.5,z:1},mode:'scale',
-  txt:'اسحبي المقياس تحت. <em>الميكرومتر</em> جزء من مليون من المتر، و<em>النانومتر</em> جزء من مليار. تقنية النانو تشتغل على أشياء بحجم الرايبوسوم والغشاء.',
+  notes:['المركبات العضوية الأربعة: الكربوهيدرات، الدهون، البروتينات، الأحماض النووية','الإنزيمات بروتينات تسرّع التفاعلات الكيميائية']},
+ {t:'من الميكرو إلى النانو',num:'إثراء علمي · استكشاف تقنية النانو',cam:{x:.5,y:.5,z:1},mode:'scale',
+  txt:'اسحبي المقياس أسفل الصورة. <em>الميكرومتر</em> جزء من مليون جزء من المتر، و<em>النانومتر</em> جزء من مليار جزء من المتر. وتتعامل تقنية النانو مع مواد في حجم الرايبوسوم وسُمك الغشاء.',
   hot:[],lab:[],
-  notes:['1 ميكرومتر = 1000 نانومتر','المجهر الضوئي ما يميّز أصغر من 200 نانومتر تقريبًا: بعدها نحتاج المجهر الإلكتروني','تطبيقات النانو: جزيئات توصّل الدواء للخلية المريضة مباشرة']},
- {t:'اختبري نفسك',num:'09 · اختبار',cam:{x:.5,y:.49,z:1},mode:'quiz',
+  notes:['1 ميكرومتر = 1000 نانومتر','لا يميّز المجهر الضوئي ما هو أصغر من 200 نانومتر تقريبًا، فنحتاج إلى المجهر الإلكتروني','من تطبيقات النانو: جسيمات توصل الدواء إلى الخلايا المريضة مباشرة']},
+ {t:'اختبري نفسك',num:'12 · تقويم',cam:{x:.5,y:.49,z:1},mode:'quiz',
   txt:'اضغطي على العضية الصحيحة في الصورة.',
   hot:['membrane','nucleus','ribosome','rer','ser','golgi','mito','lysosome','centriole','vacuole'],lab:[],
-  notes:['ممكن تخلين الطالبات يجاوبن بالدور','بعد كل إجابة تطلع بطاقة العضية للمراجعة']},
+  notes:['يمكن أن تجيب الطالبات بالتناوب','بعد كل إجابة تظهر بطاقة العضية للمراجعة']},
 ];
 const QUIZ = [
- {q:'وين مركز التحكم اللي فيه المادة الوراثية؟',a:'nucleus'},
- {q:'أي عضية تنتج الطاقة للخلية؟',a:'mito'},
- {q:'وين تتغلّف البروتينات وتنشحن؟',a:'golgi'},
- {q:'أي تركيب يتحكم في دخول المواد وخروجها؟',a:'membrane'},
- {q:'أي عضية تهضم الفضلات والأجزاء التالفة؟',a:'lysosome'},
- {q:'وين تُصنع البروتينات؟',a:'ribosome',alt:['rer']},
- {q:'شبكة أغشية بدون رايبوسومات تصنع الدهون؟',a:'ser'},
- {q:'تركيب يساعد الخلية الحيوانية في الانقسام؟',a:'centriole'},
+ {q:'أين يوجد التركيب الذي ينظّم عمليات الخلية ويحتوي على DNA؟',a:'nucleus'},
+ {q:'أي العضيات تحوّل جزيئات المواد المغذية إلى طاقة قابلة للاستخدام؟',a:'mito'},
+ {q:'أي العضيات تعدّل البروتينات وترتّبها وتغلّفها في حويصلات؟',a:'golgi'},
+ {q:'ما التركيب الذي يضبط ما يدخل إلى الخلية وما يخرج منها؟',a:'membrane'},
+ {q:'أي العضيات تهضم العضيات وجزيئات المواد الزائدة في الخلية؟',a:'lysosome'},
+ {q:'أي العضيات تساعد الخلية على صنع البروتين؟',a:'ribosome',alt:['rer']},
+ {q:'أي أجزاء الشبكة الإندوبلازمية لا ترتبط به رايبوسومات؟',a:'ser'},
+ {q:'أي العضيات تعمل في أثناء انقسام الخلية الحيوانية؟',a:'centriole'},
 ];
 
 /* ============================================================ */
@@ -495,9 +505,10 @@ function go(i, silent){
   $('#divh .sidel').textContent = m === 'plant' ? 'نباتية' : 'الخريطة';
   $('#divh .sider').textContent = m === 'plant' ? 'حيوانية' : 'الصورة';
   divT = .5; if(m === 'plant' || m === 'map') { divX = 1; }
-  $('#blab b').textContent = m === 'plant' ? 'حيوانية ⟷ نباتية' : m === 'map' ? 'خريطة العضيات' : 'الخلية الحيوانية';
+  $('#blab b').textContent = m === 'plant' ? 'حيوانية ⟷ نباتية' : m === 'map' ? 'خريطة العضيات' : m === '3d' ? 'النموذج المجسّم' : 'الخلية الحيوانية';
   $('#svc').textContent = m === 'scale' ? 'الحجم' : 'التكبير';
   typed = {}; (c.lab||[]).forEach(id => typed[id] = 0);
+  show3d(m === '3d', c);
   sel = null; if(c.sel) setTimeout(() => { if(CH[ci] === c) select(c.sel, true); }, silent ? 0 : 650);
   renderExtra();
   if(!silent) sfx.whoosh();
@@ -505,31 +516,45 @@ function go(i, silent){
   if(m === 'scale'){ scaleV = 1; applyScale(); }
   history.replaceState(null, '', '#' + ci);
 }
+let C3 = null, C3p = null;
+function show3d(on, c){
+  $('#v3d').style.display = on ? 'block' : 'none'; $('#scalebar').style.display = on ? 'none' : '';
+  if(!on){ C3?.stop(); return; }
+  (C3p ||= import('./cell3d.js').then(m => C3 = m.mount($('#v3d'), {info:id => HS[id] ? card(id) : null, onPick:id => select(id)}))).then(() => {
+    if(CH[ci] !== c) return; C3.setMode('animal'); C3.setLabels(c.lab||[]); C3.select(null); C3.zoom(1); C3.start(); });
+}
 function renderExtra(){
   const c = CH[ci], m = c.mode || '', ex = $('#extra');
+  if(m === '3d'){
+    ex.innerHTML = `<div class="seg"><button data-m="animal" class="on">خلية حيوانية</button><button data-m="plant">خلية نباتية</button></div>
+      <div id="card3d"><div class="hint">اسحبي لتدوير الخلية، واضغطي على أي عضية لتظهر بطاقتها.</div></div>`;
+    ex.querySelectorAll('.seg button').forEach(b => b.onclick = () => { ex.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+      C3?.setMode(b.dataset.m); sfx.whoosh(); C3?.setLabels(b.dataset.m === 'plant' ? ['wall','chloro','cvac','nucleus','golgi'] : CH[ci].lab); if(b.dataset.m === 'plant') { C3?.select('chloro'); select('chloro', true); } });
+    return;
+  }
   if(m === 'map'){
     const sh = {cytoplasm:30.7,membrane:26.1,mito:10.6,nucleus:8.5,rer:8.1,ser:7.7,golgi:4.0,nucleolus:1.6,centriole:1.6,lysosome:1.1};
     const cols = {membrane:'#ff8c6e',cytoplasm:'#18343c',rer:'#2e6eff',mito:'#ff4834',nucleus:'#b062ec',ser:'#50e6ff',golgi:'#ffce30',lysosome:'#46e26e',nucleolus:'#ff3caa',centriole:'#ecd6aa'};
-    ex.innerHTML = `<div class="cap">من المقطع الظاهر · مقاسة من الصورة</div><div class="legend">` +
+    ex.innerHTML = `<div class="cap">نسبة من المقطع الظاهر · مقيسة من الصورة</div><div class="legend">` +
       Object.entries(sh).map(([k,v]) => `<div class="lg" data-k="${k}"><i style="background:${cols[k]}"></i><span>${H[k].ar}</span><b>${v.toFixed(1)}%</b></div>`).join('') +
-      `</div><div class="hint">الغشاء رقمه كبير لأن الصورة تعرض سطحه الخارجي كله. <b>النواة أكبر عضية</b> مفردة داخل الخلية.</div>`;
+      `</div><div class="hint">نسبة الغشاء كبيرة لأن الصورة تعرض سطحه الخارجي كله، و<b>النواة أكبر عضية</b> مفردة داخل الخلية.</div>`;
     return;
   }
   if(m === 'chem'){
-    ex.innerHTML = `<div class="cap">تركيب خلية حيوانية نموذجية · من الكتلة</div><div class="chem">` +
+    ex.innerHTML = `<div class="cap">مكونات خلية حيوانية نموذجية · نسبة من الكتلة</div><div class="chem">` +
       COMP.map(x => `<div data-k="${x.k}" title="${x.ar} ${x.pct}%" style="width:${x.pct}%;background:${x.c}"></div>`).join('') + `</div><div class="legend">` +
       COMP.map(x => `<div class="lg" data-k="${x.k}"><i style="background:${x.c}"></i><div><span>${x.ar}</span><small>${x.sub}</small></div><b>${x.pct}%</b></div>`).join('') + `</div>`;
     ex.querySelectorAll('[data-k]').forEach(el => el.onclick = () => chem(el.dataset.k));
     return;
   }
   if(m === 'scale'){
-    ex.innerHTML = `<div class="cap">اسحبي المقياس تحت الصورة</div><div class="ruler">` +
+    ex.innerHTML = `<div class="cap">اسحبي المقياس أسفل الصورة</div><div class="ruler">` +
       SIZES.map((s, i) => `<div class="ru${s.micro?' micro':''}" data-i="${i}"><span>${s.ar}</span><b>${fmtSize(s.um)}</b></div>`).join('') + `</div><div class="hint" id="scaleHint"></div>`;
     ex.querySelectorAll('.ru').forEach(el => el.onclick = () => { scaleV = 1 - (+el.dataset.i)/(SIZES.length-1); setSlider(); applyScale(); });
     return;
   }
   if(m === 'quiz') return;
-  ex.innerHTML = `<div class="hint">اضغطي على أي <b>نقطة بيضاء</b> في الصورة، أو قرّبي بالمقياس تحت.</div>`;
+  ex.innerHTML = `<div class="hint">اضغطي على أي <b>نقطة بيضاء</b> في الصورة، أو قرّبي الصورة بالمقياس في الأسفل.</div>`;
 }
 function fmtSize(um){ return um >= 1 ? (um >= 10 ? um.toFixed(0) : um.toFixed(1)) + ' µm' : (um*1000 >= 10 ? (um*1000).toFixed(0) : (um*1000).toFixed(1)) + ' nm'; }
 
@@ -537,8 +562,10 @@ function select(id, quiet){
   sel = id; const d = card(id); const c = CH[ci];
   if(!quiet) sfx.pop();
   if(c.mode === 'quiz' || c.mode === 'chem' || c.mode === 'scale' || c.mode === 'map') return;
+  if(c.mode === '3d') C3?.select(id);
+  const target = c.mode === '3d' ? ($('#card3d') || $('#extra')) : $('#extra');
   const tagsW = d.where === 'both' ? ['حيوانية','نباتية'] : d.where === 'animal' ? ['حيوانية'] : ['نباتية'];
-  $('#extra').innerHTML = `<div class="card"><div class="top"><span class="cap">بطاقة العضية</span><span class="cap" style="color:var(--gold)">محددة</span></div>
+  target.innerHTML = `<div class="card"><div class="top"><span class="cap">بطاقة العضية</span><span class="cap" style="color:var(--gold)">محددة</span></div>
     <h3><span class="sw" style="background:${d.c}"></span>${d.ar}</h3><div class="en">${d.en}</div>
     <p>${d.fn}</p><div class="ana">${d.ana}</div>
     <div class="rows">${(d.rows||[]).map(r => `<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
@@ -565,7 +592,7 @@ function renderQuiz(){
   const bar = QUIZ.map((_, i) => `<i class="${quiz.res[i] === true ? 'ok' : quiz.res[i] === false ? 'no' : i === quiz.i ? 'cur' : ''}"></i>`).join('');
   if(!q){
     const n = quiz.res.filter(Boolean).length;
-    $('#extra').innerHTML = `<div class="qbox"><div class="cap">النتيجة</div><div class="q">${n} من ${QUIZ.length} ${n === QUIZ.length ? '— ممتاز!' : n >= 6 ? '— رائع' : '— راجعي البطاقات وحاولي مرة ثانية'}</div><div class="qbar">${bar}</div>
+    $('#extra').innerHTML = `<div class="qbox"><div class="cap">النتيجة</div><div class="q">${n} من ${QUIZ.length} ${n === QUIZ.length ? '— ممتاز!' : n >= 6 ? '— أحسنتِ' : '— راجعي البطاقات وحاولي مرة أخرى'}</div><div class="qbar">${bar}</div>
       <div style="margin-top:14px"><button class="btn" id="qAgain">أعيدي الاختبار</button></div></div>`;
     $('#qAgain').onclick = () => { quiz = {i:0, res:[]}; Object.values(HS).forEach(h => h.el.classList.remove('ok','no')); renderQuiz(); };
     return;
@@ -578,7 +605,7 @@ function answer(id){
   HS[id].el.classList.add(ok ? 'ok' : 'no'); typed = {[q.a]:0}; glow = [q.a];
   ok ? sfx.ok() : sfx.no();
   const r = $('#qres'); r.className = 'res ' + (ok ? 'ok' : 'no');
-  r.innerHTML = ok ? `صح! هذي ${H[q.a].ar}.` : `قريبة! الجواب: <b>${H[q.a].ar}</b> — ${H[q.a].ana}`;
+  r.innerHTML = ok ? `إجابة صحيحة: ${H[q.a].ar}.` : `الإجابة الصحيحة: <b>${H[q.a].ar}</b>.`;
   setTimeout(() => { quiz.i++; quiz.lock = 0; glow = []; typed = {}; Object.values(HS).forEach(h => h.el.classList.remove('ok','no')); renderQuiz(); }, ok ? 1500 : 2800);
 }
 
@@ -593,7 +620,7 @@ function setSlider(){
 let dragS = false;
 function slMove(e){
   const r = sl.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width));
-  if(CH[ci].mode === 'scale'){ scaleV = v; applyScale(); } else { userZ = 1 + v*3; }
+  if(CH[ci].mode === 'scale'){ scaleV = v; applyScale(); } else { userZ = 1 + v*3; if(CH[ci].mode === '3d') C3?.zoom(userZ); }
   setSlider();
 }
 sl.addEventListener('pointerdown', e => { dragS = true; sl.setPointerCapture(e.pointerId); slMove(e); sfx.tick(); });
@@ -605,7 +632,7 @@ function applyScale(){
   document.querySelectorAll('.ru').forEach((el, i) => el.classList.toggle('on', i === idx));
   tgt = {...s.cam}; userZ = 1;
   const h = $('#scaleHint');
-  if(h) h.innerHTML = s.um < 0.2 ? `<b>${fmtSize(s.um)}</b>: أصغر من قدرة المجهر الضوئي. هنا نحتاج <b>المجهر الإلكتروني</b>، وهذا عالم <b>تقنية النانو</b>.`
+  if(h) h.innerHTML = s.um < 0.2 ? `<b>${fmtSize(s.um)}</b>: أصغر مما يميّزه المجهر الضوئي، فنحتاج إلى <b>المجهر الإلكتروني</b>، وهذا مجال <b>تقنية النانو</b>.`
     : `<b>${s.ar}</b> = ${fmtSize(s.um)} ${s.um >= 1 ? `= ${(s.um*1000).toLocaleString('en')} nm` : ''}`;
   if(scaleLast !== idx){ sfx.tick(); scaleLast = idx; }
 }
@@ -645,7 +672,8 @@ function frame(now){
   // readouts: magnification on this screen (a CSS pixel taken as 0.26 mm) and a scale bar
   const pxPerUm = S*IW/100/UM_PER_PCT; const mag = pxPerUm*0.26*1000;
   $('#zchip').textContent = '×' + cam.z.toFixed(1);
-  if(m !== 'scale') $('#svv').textContent = '×' + (Math.round(mag/100)*100).toLocaleString('en');
+  if(m === '3d') $('#svv').textContent = '×' + userZ.toFixed(1);
+  else if(m !== 'scale') $('#svv').textContent = '×' + (Math.round(mag/100)*100).toLocaleString('en');
   else { const s = SIZES[Math.round((1 - scaleV)*(SIZES.length-1))]; $('#svv').textContent = fmtSize(s.um); }
   const opts = [0.5,1,2,5,10]; let um = opts[0]; for(const o of opts) if(o*pxPerUm < Math.min(180, VW*.25)) um = o;
   $('#scalebar i').style.width = (um*pxPerUm) + 'px'; $('#scalebar b').textContent = (um < 1 ? um*1000 + ' nm' : um + ' µm');
@@ -735,22 +763,22 @@ window.addEventListener('keydown', e => {
 function full(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
 function notes(){ $('#notes').classList.toggle('on'); $('#bNotes').classList.toggle('on'); }
 $('#bFull').onclick = full; $('#bNotes').onclick = notes;
-$('#bSound').onclick = () => { sound = !sound; $('#bSound').classList.toggle('on', !sound); toast(sound ? 'الصوت شغّال' : 'الصوت مقفول'); };
+$('#bSound').onclick = () => { sound = !sound; $('#bSound').classList.toggle('on', !sound); toast(sound ? 'الصوت يعمل' : 'الصوت مغلق'); };
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1600); }
 // swipe between chapters on the stage (phone)
 let sx = null; vp.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
-vp.addEventListener('touchend', e => { if(sx === null || dragD) return; const dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx) > 70 && !['plant','map'].includes(CH[ci].mode||'')) go(ci + (dx > 0 ? 1 : -1)); sx = null; });
+vp.addEventListener('touchend', e => { if(sx === null || dragD || CH[ci].mode === '3d') return; const dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx) > 70 && !['plant','map'].includes(CH[ci].mode||'')) go(ci + (dx > 0 ? 1 : -1)); sx = null; });
 // a click on the empty picture zooms back out
-vp.addEventListener('click', e => { if(e.target.closest('.hs') || ['plant','map','scale'].includes(CH[ci].mode||'')) return; if(userZ > 1 || cam.z > CH[ci].cam.z + .05){ tgt = {...CH[ci].cam}; userZ = 1; setSlider(); } });
+vp.addEventListener('click', e => { if(e.target.closest('.hs') || ['plant','map','scale','3d'].includes(CH[ci].mode||'')) return; if(userZ > 1 || cam.z > CH[ci].cam.z + .05){ tgt = {...CH[ci].cam}; userZ = 1; setSlider(); } });
 
 /* ---------- start ---------- */
-const by = qs.get('name') || qs.get('by'); const school = qs.get('school');
-if(by){ $('#introBy').textContent = 'إعداد: ' + by + (school ? ' · ' + school : ''); $('#byline').textContent = 'إعداد: ' + by; }
+const by = qs.get('name') || qs.get('by') || 'ريفال نادر الرشيدي'; const school = qs.get('school');
+$('#introBy').textContent = 'عمل الطالبة: ' + by + (school ? ' · ' + school : ''); $('#byline').textContent = 'عمل الطالبة: ' + by; $('#credit').textContent = 'عمل الطالبة: ' + by;
 $('#go').onclick = () => { ac(); $('#intro').classList.add('out'); setPlay(true); sfx.whoosh(); };
 if(qs.has('auto') || qs.has('film')) $('#intro').classList.add('out');
 const start = parseInt(location.hash.slice(1)); go(isNaN(start) ? 0 : start, true);
 requestAnimationFrame(frame);
-window.CELL = {sfxLog, scr:(x,y)=>{const r=vp.getBoundingClientRect(); const p=scr(x,y); return [p[0]+r.left,p[1]+r.top];}, divScreen:()=>{const r=vp.getBoundingClientRect(); return [scr(divX*100,0)[0]+r.left, r.top+r.height/2];}, go, select, clickHot, chem, setPlay, get ci(){return ci}, set userZ(v){userZ = v; setSlider();}, setScale(v){scaleV = v; setSlider(); applyScale();}, setDiv(v){divT = v;}, answer};
+window.CELL = {get C3(){return C3;}, sfxLog, scr:(x,y)=>{const r=vp.getBoundingClientRect(); const p=scr(x,y); return [p[0]+r.left,p[1]+r.top];}, divScreen:()=>{const r=vp.getBoundingClientRect(); return [scr(divX*100,0)[0]+r.left, r.top+r.height/2];}, go, select, clickHot, chem, setPlay, get ci(){return ci}, set userZ(v){userZ = v; setSlider();}, setScale(v){scaleV = v; setSlider(); applyScale();}, setDiv(v){divT = v;}, answer};
 </script>
 </body>
 </html>
