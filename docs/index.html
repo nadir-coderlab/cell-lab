@@ -57,7 +57,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .card .ana:before{content:"";width:3px;border-radius:2px;background:var(--gold);flex:none}
 .rows{margin-top:10px;border-top:1px dashed rgba(255,255,255,.1);padding-top:8px}
 .row{display:flex;justify-content:space-between;gap:12px;font:400 14px/1.5 Thm;color:var(--dim);padding:3px 0}
-.row b{font:600 14px var(--mono);color:var(--ink);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.row b{font:700 15px Thm;color:var(--ink);unicode-bidi:plaintext;white-space:nowrap}
 .tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .tag{font:600 12px Thm;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:#c9ced2}
 .tag.on{border-color:rgba(245,196,81,.6);color:var(--gold2);background:rgba(245,196,81,.08)}
@@ -103,10 +103,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- stage ---------- */
 #vp{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#cam{position:absolute;left:0;top:0;width:1600px;height:1198px;transform-origin:0 0;will-change:transform}
+#cam{position:absolute;left:0;top:0;width:1600px;height:1200px;transform-origin:0 0;will-change:transform}
 #cam>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#still,#plant,#map{opacity:0;transition:opacity .5s}
-#vid{background:#000}
+#plant,#map{opacity:0;transition:opacity .5s}
+#amb{pointer-events:none}
 #fx,#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hsLayer{position:absolute;inset:0;pointer-events:none}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(0,0,0,.55))}
@@ -224,8 +224,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <section id="stageWrap">
     <div id="vp">
       <div id="cam">
-        <video id="vid" muted loop playsinline preload="auto" poster="media/animal.webp"><source src="media/cell.mp4" type="video/mp4"></video>
         <img id="still" src="media/animal.webp" alt="">
+        <canvas id="amb" width="1600" height="1200"></canvas>
         <img id="plant" src="media/plant.webp" alt="">
         <img id="map" src="media/map.webp" alt="">
       </div>
@@ -268,71 +268,71 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <script>
 /* ============================================================
    DATA — every position is a percent of the 4:3 picture (x from the left, y from the top).
-   Sizes come off the picture: the nucleus spans 25.5% of the frame's width and is taken as 6 µm,
+   Sizes come off the picture: the nucleus spans 27% of the frame's width and is taken as 6 µm,
    so 1% of the width = 0.235 µm. The model enlarges some organelles to show them, so each card gives
    the model's size and the real one.
    ============================================================ */
-const UM_PER_PCT = 6/25.5;          // µm per 1% of the picture's width
-const IW = 1600, IH = 1198;
+const UM_PER_PCT = 6/27;          // µm per 1% of the picture's width
+const IW = 1600, IH = 1200;
 
 const H = {
- membrane:{x:21,y:72,lx:-150,ly:30,ar:'الغشاء البلازمي',en:'Plasma membrane',c:'#ff8c6e',
+ membrane:{x:16,y:78,lx:-120,ly:40,ar:'الغشاء البلازمي',en:'Plasma membrane',c:'#ff8c6e',
    fn:'حدود الخلية. طبقتان من الدهون المفسفرة تتحرك فيهما بروتينات، فيسمح بدخول ما تحتاجه الخلية ويمنع غيره: <em>اختياري النفاذية</em>.',
    ana:'زي بوابة المدرسة: الحارس يقرر مين يدخل ومين يطلع.',rows:[['السماكة الحقيقية','7–10 nm'],['النموذج','الفسيفساء السائل']],where:'both'},
- cytoplasm:{x:15.5,y:53,lx:-120,ly:-40,ar:'السيتوبلازم',en:'Cytoplasm',c:'#5ed1c8',
+ cytoplasm:{x:81,y:57,lx:110,ly:40,ar:'السيتوبلازم',en:'Cytoplasm',c:'#5ed1c8',
    fn:'المادة الهلامية اللي تملأ الخلية وتسبح فيها العضيات. معظمها ماء، وفيها تحدث كثير من التفاعلات الكيميائية.',
    ana:'زي أرضية المصنع: كل الأقسام موجودة فيها.',rows:[['نسبة الماء','≈ 70%']],where:'both'},
- cytoskeleton:{x:31,y:64,lx:-90,ly:60,ar:'الهيكل الخلوي',en:'Cytoskeleton',c:'#e8eef0',
+ cytoskeleton:{x:74,y:74,lx:90,ly:70,ar:'الهيكل الخلوي',en:'Cytoskeleton',c:'#e8eef0',
    fn:'شبكة من ألياف وأنابيب بروتينية دقيقة تدعم شكل الخلية، وتشتغل كطرق تتحرك عليها العضيات والحويصلات.',
    ana:'زي أعمدة المبنى وممراته في نفس الوقت.',rows:[['الأنابيب الدقيقة','≈ 25 nm'],['الخيوط الدقيقة','≈ 7 nm']],where:'both'},
- nucleus:{x:51,y:31,lx:110,ly:-46,ar:'النواة',en:'Nucleus',c:'#b062ec',
+ nucleus:{x:31,y:31,lx:-110,ly:-60,ar:'النواة',en:'Nucleus',c:'#b062ec',
    fn:'مركز التحكم في الخلية. فيها المادة الوراثية DNA على شكل <em>كروماتين</em>، ويحيط بها غلاف نووي مزدوج فيه ثقوب تمر منها المواد.',
    ana:'زي مكتب المدير: فيه الخطط، ومنه تطلع التعليمات.',rows:[['في الصورة (مرجع القياس)','6.0 µm'],['الحقيقي','5–10 µm']],where:'both'},
- nucleolus:{x:43,y:40,lx:-110,ly:-58,ar:'النوية',en:'Nucleolus',c:'#ff3caa',
+ nucleolus:{x:40,y:39,lx:90,ly:-80,ar:'النوية',en:'Nucleolus',c:'#ff3caa',
    fn:'منطقة داخل النواة تُصنع فيها الرايبوسومات.',
-   ana:'زي ورشة صغيرة داخل مكتب المدير تجهّز العمال.',rows:[['في الصورة','1.8 µm'],['الحقيقي','1–2 µm']],where:'both'},
- ribosome:{x:30.5,y:58.6,lx:-80,ly:66,ar:'الرايبوسومات',en:'Ribosomes',c:'#3b4bb5',
+   ana:'زي ورشة صغيرة داخل مكتب المدير تجهّز العمال.',rows:[['في الصورة','2.2 µm'],['الحقيقي','1–3 µm']],where:'both'},
+ ribosome:{x:42.5,y:58.3,lx:-60,ly:80,ar:'الرايبوسومات',en:'Ribosomes',c:'#3b4bb5',
    fn:'أصغر العضيات، وفيها <em>تُصنع البروتينات</em>. بعضها حر في السيتوبلازم وبعضها ملتصق على الشبكة الإندوبلازمية الخشنة.',
    ana:'زي العمّال اللي يركّبون المنتج قطعة قطعة.',rows:[['الحجم الحقيقي','≈ 25 nm'],['لها غشاء؟','لا']],where:'both'},
- rer:{x:24.5,y:47,lx:-120,ly:-10,ar:'الشبكة الإندوبلازمية الخشنة',en:'Rough ER',c:'#2e6eff',
+ rer:{x:24,y:49,lx:-130,ly:0,ar:'الشبكة الإندوبلازمية الخشنة',en:'Rough ER',c:'#2e6eff',
    fn:'أغشية مطوية متصلة بالغلاف النووي، سطحها مغطّى بالرايبوسومات فيبان <em>خشن</em>. تُصنع عليها البروتينات وتُنقل داخلها.',
    ana:'زي خط الإنتاج في المصنع.',rows:[['السطح','عليه رايبوسومات']],where:'both'},
- ser:{x:61,y:31,lx:120,ly:-40,ar:'الشبكة الإندوبلازمية الملساء',en:'Smooth ER',c:'#50e6ff',
+ ser:{x:52,y:63,lx:40,ly:90,ar:'الشبكة الإندوبلازمية الملساء',en:'Smooth ER',c:'#50e6ff',
    fn:'أنابيب بلا رايبوسومات، فيبان سطحها <em>أملس</em>. تصنع الدهون وتساعد في التخلص من المواد السامة.',
    ana:'زي قسم صناعة الزيوت وتنقية المواد.',rows:[['السطح','بدون رايبوسومات']],where:'both'},
- golgi:{x:59,y:57,lx:150,ly:-60,ar:'جهاز جولجي',en:'Golgi apparatus',c:'#ffce30',
+ golgi:{x:70,y:46,lx:120,ly:-70,ar:'جهاز جولجي',en:'Golgi apparatus',c:'#ffce30',
    fn:'أكياس غشائية مسطحة فوق بعض، <em>تعدّل البروتينات وترتبها وتغلّفها</em> في حويصلات ثم ترسلها لمكانها داخل الخلية أو خارجها.',
-   ana:'زي مكتب البريد: يغلّف الطرود ويكتب العنوان ويرسلها.',rows:[['في الصورة','4.9 µm'],['الحقيقي','1–3 µm']],where:'both'},
- vesicle:{x:62.6,y:63.2,lx:170,ly:40,ar:'الحويصلات',en:'Vesicles',c:'#ffe08a',
+   ana:'زي مكتب البريد: يغلّف الطرود ويكتب العنوان ويرسلها.',rows:[['في الصورة','4.8 µm'],['الحقيقي','1–3 µm']],where:'both'},
+ vesicle:{x:73.7,y:57.4,lx:130,ly:40,ar:'الحويصلات',en:'Vesicles',c:'#ffe08a',
    fn:'أكياس صغيرة محاطة بغشاء تنقل المواد بين العضيات، أو تطلعها برّا الخلية.',
    ana:'زي سيارات التوصيل.',rows:[['الحقيقي','50–100 nm']],where:'both'},
- mito:{x:38.5,y:65,lx:-60,ly:76,ar:'الميتوكوندريا',en:'Mitochondrion',c:'#ff4834',
+ mito:{x:46,y:75,lx:-40,ly:90,ar:'الميتوكوندريا',en:'Mitochondrion',c:'#ff4834',
    fn:'تحوّل الطاقة المخزنة في الغذاء (الجلوكوز) إلى طاقة تستخدمها الخلية (ATP). غشاؤها الداخلي مطوي على شكل <em>أعراف</em> ليزيد المساحة.',
-   ana:'زي محطة الكهرباء في المدينة.',rows:[['في الصورة','2.2 µm'],['الحقيقي','1–4 µm'],['خلية العضلة فيها','آلاف']],where:'both'},
- lysosome:{x:52.5,y:67.5,lx:70,ly:70,ar:'الأجسام المحللة',en:'Lysosomes',c:'#46e26e',
+   ana:'زي محطة الكهرباء في المدينة.',rows:[['في الصورة','3.3 µm'],['الحقيقي','1–4 µm'],['خلية العضلة فيها','آلاف']],where:'both'},
+ lysosome:{x:33.5,y:74,lx:-110,ly:60,ar:'الأجسام المحللة',en:'Lysosomes',c:'#46e26e',
    fn:'حويصلات فيها <em>إنزيمات هاضمة</em> تحلّل الفضلات والعضيات التالفة والبكتيريا اللي تدخل الخلية.',
-   ana:'زي فريق النظافة وإعادة التدوير.',rows:[['في الصورة','1.1 µm'],['الحقيقي','0.1–1.2 µm']],where:'animal'},
- centriole:{x:67,y:40.5,lx:120,ly:-30,ar:'المريكزات',en:'Centrioles',c:'#ecd6aa',
+   ana:'زي فريق النظافة وإعادة التدوير.',rows:[['في الصورة','0.9 µm'],['الحقيقي','0.1–1.2 µm']],where:'animal'},
+ centriole:{x:61,y:29,lx:110,ly:-60,ar:'المريكزات',en:'Centrioles',c:'#ecd6aa',
    fn:'زوج من أسطوانات أنابيب دقيقة متعامدة، تساعد في تنظيم الخلية أثناء <em>الانقسام</em>. موجودة في الخلية الحيوانية.',
    ana:'زي منظّم الطابور يوم الانقسام.',rows:[['كل أسطوانة','9 مجموعات أنابيب'],['الطول الحقيقي','≈ 0.5 µm']],where:'animal'},
- vacuole:{x:78.5,y:33.5,lx:110,ly:-50,ar:'الفجوة',en:'Vacuole',c:'#d9f4ff',
+ vacuole:{x:18,y:57,lx:-100,ly:-40,ar:'الفجوة',en:'Vacuole',c:'#d9f4ff',
    fn:'كيس غشائي يخزّن الماء والغذاء والفضلات. في الخلية الحيوانية <em>صغيرة وكثيرة</em>.',
    ana:'زي المستودع.',rows:[['في الحيوانية','صغيرة'],['في النباتية','كبيرة مركزية']],where:'both'},
 };
-/* the plant picture: an edit of the animal one, so it sits in the same frame */
+/* the plant picture: drawn to the same outline, so the divider splits one cell from the other */
 const P = {
- wall:{x:44,y:84,lx:-90,ly:40,ar:'الجدار الخلوي',en:'Cell wall',c:'#d8d6a2',
+ wall:{x:29,y:88,lx:-110,ly:-30,ar:'الجدار الخلوي',en:'Cell wall',c:'#d8d6a2',
    fn:'طبقة صلبة من <em>السليلوز</em> خارج الغشاء البلازمي، تدعم الخلية النباتية وتحميها وتعطيها شكلها الثابت.',
    ana:'زي سور البيت حول الباب.',rows:[['يوجد في','النبات فقط']],where:'plant'},
- chloro:{x:25.5,y:60.5,lx:-60,ly:70,ar:'البلاستيدات الخضراء',en:'Chloroplasts',c:'#7bd34a',
+ chloro:{x:25,y:70,lx:-90,ly:70,ar:'البلاستيدات الخضراء',en:'Chloroplasts',c:'#7bd34a',
    fn:'فيها صبغة <em>الكلوروفيل</em> الخضراء، وتحوّل طاقة ضوء الشمس إلى غذاء (سكر) في عملية البناء الضوئي.',
    ana:'زي ألواح الطاقة الشمسية مع مطبخ.',rows:[['يوجد في','النبات فقط']],where:'plant'},
- cvac:{x:46,y:47,lx:-40,ly:-80,ar:'الفجوة العصارية المركزية',en:'Central vacuole',c:'#d9f4ff',
+ cvac:{x:41,y:47,lx:-60,ly:-90,ar:'الفجوة العصارية المركزية',en:'Central vacuole',c:'#d9f4ff',
    fn:'فجوة واحدة <em>كبيرة جداً</em> مليانة ماء، تضغط على الجدار فتخلي النبات منتصب. لما تفضى يذبل النبات.',
    ana:'زي خزان الماء في سطح البيت.',rows:[['تشغل حتى','90% من الخلية']],where:'plant'},
- pnucleus:{x:25,y:33,lx:-80,ly:-50,ar:'النواة',en:'Nucleus',c:'#b062ec',same:'nucleus'},
- pmito:{x:36.5,y:60,lx:-70,ly:60,ar:'الميتوكوندريا',en:'Mitochondria',c:'#ff4834',same:'mito'},
- pgolgi:{x:32,y:47,lx:-90,ly:40,ar:'جهاز جولجي',en:'Golgi',c:'#ffce30',same:'golgi'},
+ pnucleus:{x:22,y:31,lx:-80,ly:-60,ar:'النواة',en:'Nucleus',c:'#b062ec',same:'nucleus'},
+ pmito:{x:41,y:76,lx:-60,ly:70,ar:'الميتوكوندريا',en:'Mitochondria',c:'#ff4834',same:'mito'},
+ pser:{x:33,y:63,lx:-90,ly:20,ar:'الشبكة الملساء',en:'Smooth ER',c:'#50e6ff',same:'ser'},
 };
 const COMP = [ // a typical animal cell by mass (Alberts, Molecular Biology of the Cell)
  {k:'water',ar:'الماء',pct:70,c:'#4fb8e6',sub:'يذيب المواد وتحدث فيه التفاعلات',hot:['cytoplasm']},
@@ -343,65 +343,65 @@ const COMP = [ // a typical animal cell by mass (Alberts, Molecular Biology of t
  {k:'ions',ar:'أملاح ومواد أخرى',pct:3.6,c:'#8d949a',sub:'أيونات وجزيئات صغيرة',hot:[]},
 ];
 const SIZES = [ // µm, for the micro-to-nano ruler
- {ar:'عرض شعرة الإنسان',um:80,cam:{x:.49,y:.5,z:1}},
- {ar:'خلية حيوانية (هذه الخلية)',um:18.8,cam:{x:.49,y:.5,z:1}},
- {ar:'النواة',um:6,cam:{x:.425,y:.4,z:2}},
- {ar:'الميتوكوندريا',um:2.2,cam:{x:.385,y:.65,z:3.6}},
- {ar:'جسم محلل',um:0.5,cam:{x:.525,y:.675,z:4.2}},
- {ar:'أصغر ما يشوفه المجهر الضوئي',um:0.2,cam:{x:.525,y:.675,z:4.4},micro:1},
- {ar:'فيروس الإنفلونزا',um:0.1,cam:{x:.305,y:.586,z:4.6}},
- {ar:'الرايبوسوم',um:0.025,cam:{x:.305,y:.586,z:4.8}},
- {ar:'سماكة الغشاء البلازمي',um:0.008,cam:{x:.21,y:.72,z:4.8}},
- {ar:'عرض جزيء DNA',um:0.002,cam:{x:.43,y:.4,z:4.8}},
+ {ar:'عرض شعرة الإنسان',um:80,cam:{x:.5,y:.5,z:1}},
+ {ar:'خلية حيوانية (هذه الخلية)',um:17.4,cam:{x:.5,y:.5,z:1}},
+ {ar:'النواة',um:6,cam:{x:.37,y:.38,z:2}},
+ {ar:'الميتوكوندريا',um:2.2,cam:{x:.46,y:.75,z:3.3}},
+ {ar:'جسم محلل',um:0.5,cam:{x:.335,y:.74,z:4.2}},
+ {ar:'أصغر ما يشوفه المجهر الضوئي',um:0.2,cam:{x:.335,y:.74,z:4.4},micro:1},
+ {ar:'فيروس الإنفلونزا',um:0.1,cam:{x:.425,y:.583,z:4.6}},
+ {ar:'الرايبوسوم',um:0.025,cam:{x:.425,y:.583,z:4.8}},
+ {ar:'سماكة الغشاء البلازمي',um:0.008,cam:{x:.16,y:.62,z:4.8}},
+ {ar:'عرض جزيء DNA',um:0.002,cam:{x:.36,y:.42,z:4.8}},
 ];
-const PATH = [[51,37],[44,47],[35,55],[46,60],[55,56],[61,59],[66,63],[74,68],[82,71.5]]; // protein's road: nucleus -> RER -> Golgi -> vesicle -> membrane
+const PATH = [[41,47],[45,54],[52,50],[58,45],[65,46],[70,50],[74,57],[80,60],[86.5,61]]; // protein's road: nucleus -> RER -> Golgi -> vesicle -> membrane
 
 const CH = [
- {t:'الخلية: وحدة الحياة',num:'00 · نظرة عامة',cam:{x:.49,y:.47,z:1},
+ {t:'الخلية: وحدة الحياة',num:'00 · نظرة عامة',cam:{x:.5,y:.49,z:1},
   txt:'هذي <em>خلية حيوانية</em> مقطوعة نصين عشان نشوف داخلها. كل لون عضية لها شغل. العضيات زي أقسام مصنع صغير، كل قسم يسوي مهمة، والخلية كلها تشتغل مع بعض.',
   hot:['membrane','nucleus','rer','golgi','mito','lysosome','ser','centriole'],lab:['nucleus','mito','golgi','membrane'],
   notes:['اسألي الفصل: كم خلية تتوقعون في جسم الإنسان؟ (حوالي 30 تريليون)','الخلية الحيوانية حجمها تقريبًا 20 ميكرومتر: ما تنشاف بالعين، نحتاج مجهر','وضّحي إن الألوان للتوضيح، الخلية الحقيقية شفافة تقريبًا']},
- {t:'الغشاء والسيتوبلازم',num:'01 · الحدود والأرضية',cam:{x:.24,y:.6,z:1.9},
+ {t:'الغشاء والسيتوبلازم',num:'01 · الحدود والأرضية',cam:{x:.22,y:.62,z:1.8},
   txt:'الخلية يحيطها <em>غشاء بلازمي</em> يتحكم في اللي يدخل ويطلع. داخله <em>السيتوبلازم</em>: هلام أغلبه ماء، ويقطعه <em>الهيكل الخلوي</em> اللي يدعم الشكل.',
   hot:['membrane','cytoplasm','cytoskeleton'],lab:['membrane','cytoplasm','cytoskeleton'],sel:'membrane',
   notes:['الغشاء اختياري النفاذية: يدخل الأكسجين والغذاء، ويطلع ثاني أكسيد الكربون والفضلات','نموذج الفسيفساء السائل: الدهون تتحرك زي البحر والبروتينات زي القوارب']},
- {t:'النواة: مركز التحكم',num:'02 · النواة',cam:{x:.44,y:.38,z:2.15},
+ {t:'النواة: مركز التحكم',num:'02 · النواة',cam:{x:.37,y:.37,z:2.0},
   txt:'أكبر عضية في الخلية الحيوانية. فيها <em>DNA</em> اللي يحمل التعليمات لكل شي تسويه الخلية. داخلها <em>النوية</em> اللي تصنع الرايبوسومات.',
   hot:['nucleus','nucleolus'],lab:['nucleus','nucleolus'],sel:'nucleus',
   notes:['الغلاف النووي مزدوج وفيه ثقوب نووية','قيسنا كل الأحجام في الموقع من الصورة على أساس إن عرض النواة 6 ميكرومتر']},
- {t:'مصنع البروتين',num:'03 · الرايبوسومات والشبكة',cam:{x:.4,y:.47,z:1.6},
+ {t:'مصنع البروتين',num:'03 · الرايبوسومات والشبكة',cam:{x:.38,y:.52,z:1.5},
   txt:'<em>الرايبوسومات</em> تصنع البروتين. الملتصقة منها على <em>الشبكة الإندوبلازمية الخشنة</em> تخليها خشنة، أما <em>الملساء</em> فبلا رايبوسومات وتصنع الدهون.',
   hot:['ribosome','rer','ser'],lab:['ribosome','rer','ser'],sel:'rer',
   notes:['الفرق بين الخشنة والملساء: وجود الرايبوسومات','الشبكة متصلة بالغلاف النووي']},
- {t:'جولجي: مكتب البريد',num:'04 · رحلة البروتين',cam:{x:.56,y:.58,z:1.75},flow:1,
+ {t:'جولجي: مكتب البريد',num:'04 · رحلة البروتين',cam:{x:.64,y:.52,z:1.6},flow:1,
   txt:'تابعي النقاط: البروتين يطلع من <em>الشبكة الخشنة</em>، يوصل <em>جهاز جولجي</em> يتعدّل ويتغلّف، ثم يطلع في <em>حويصلة</em> لين الغشاء.',
   hot:['rer','golgi','vesicle','membrane'],lab:['golgi','vesicle','rer'],sel:'golgi',
   notes:['الترتيب: نواة ← رايبوسوم ← شبكة خشنة ← جولجي ← حويصلة ← غشاء','مثال: خلايا البنكرياس تفرز الإنسولين بهالطريقة']},
- {t:'الميتوكوندريا: محطة الطاقة',num:'05 · الطاقة',cam:{x:.385,y:.645,z:3.3},
+ {t:'الميتوكوندريا: محطة الطاقة',num:'05 · الطاقة',cam:{x:.46,y:.745,z:2.9},
   txt:'تحوّل طاقة الغذاء إلى طاقة تقدر الخلية تستخدمها. غشاؤها الداخلي مطوي على شكل <em>أعراف</em> عشان تزيد المساحة وتنتج طاقة أكثر.',
   hot:['mito'],lab:['mito'],sel:'mito',
   notes:['خلايا العضلات والقلب فيها ميتوكوندريا كثيرة لأنها تحتاج طاقة','لاحظوا الطيّات داخلها: هذي الأعراف']},
- {t:'النظافة والتخزين والانقسام',num:'06 · عضيات مساعدة',cam:{x:.62,y:.5,z:1.6},
+ {t:'النظافة والتخزين والانقسام',num:'06 · عضيات مساعدة',cam:{x:.4,y:.5,z:1.2},
   txt:'<em>الأجسام المحللة</em> تهضم الفضلات، و<em>الفجوات</em> تخزّن، و<em>المريكزات</em> تساعد الخلية الحيوانية لما تنقسم.',
   hot:['lysosome','vacuole','centriole'],lab:['lysosome','vacuole','centriole'],sel:'lysosome',
   notes:['الأجسام المحللة والمريكزات في الخلية الحيوانية (غالبًا)','الفجوة صغيرة هنا، شوفوها في النباتية بالفصل الجاي']},
- {t:'حيوانية أم نباتية؟',num:'07 · المقارنة',cam:{x:.49,y:.48,z:1},mode:'plant',
+ {t:'حيوانية أم نباتية؟',num:'07 · المقارنة',cam:{x:.5,y:.49,z:1},mode:'plant',
   txt:'اسحبي الخط. الخلية النباتية فيها ثلاث أشياء ما تلقينها في الحيوانية: <em>جدار خلوي</em> و<em>بلاستيدات خضراء</em> و<em>فجوة مركزية كبيرة</em>.',
-  hot:['nucleus','mito','golgi','lysosome','centriole'],plant:['wall','chloro','cvac','pnucleus','pmito','pgolgi'],lab:['wall','chloro','cvac','lysosome','centriole'],sel:'chloro',
-  notes:['نفس الصورة بالضبط، عدّلناها لخلية نباتية عشان المقارنة تكون عادلة','لاحظوا النواة انزاحت للجنب بسبب الفجوة الكبيرة']},
- {t:'خريطة العضيات',num:'08 · قِسنا الصورة',cam:{x:.49,y:.48,z:1},mode:'map',
+  hot:['golgi','lysosome','centriole','vesicle'],plant:['wall','chloro','cvac','pnucleus','pmito','pser'],lab:['wall','chloro','cvac','centriole','golgi'],sel:'chloro',
+  notes:['الخليتين بنفس الحجم والإطار عشان المقارنة تكون عادلة','لاحظوا النواة انزاحت للجنب بسبب الفجوة الكبيرة']},
+ {t:'خريطة العضيات',num:'08 · قِسنا الصورة',cam:{x:.5,y:.49,z:1},mode:'map',
   txt:'رتّبنا كل نقطة في الصورة حسب لونها لأقرب عضية، وحسبنا كم تشغل كل عضية من <em>المقطع الظاهر</em>. اسحبي الخط بين الصورة والخريطة.',
   hot:[],lab:[],
   notes:['هذا قياس للنموذج المرسوم، مو للخلية الحقيقية','الأرقام من الصورة نفسها: برنامج فرز الألوان (OpenCV)']},
- {t:'كيمياء الخلية',num:'8-2 · مما تتكون الخلية؟',cam:{x:.49,y:.47,z:1},mode:'chem',
+ {t:'كيمياء الخلية',num:'8-2 · مما تتكون الخلية؟',cam:{x:.5,y:.49,z:1},mode:'chem',
   txt:'<em>70%</em> من وزن الخلية ماء. والباقي أغلبه مركبات عضوية: بروتينات ودهون وكربوهيدرات وأحماض نووية. اضغطي أي مركّب تشوفي وين يشتغل في الخلية.',
   hot:['cytoplasm','ribosome','rer','membrane','ser','mito','nucleus','nucleolus'],lab:[],
   notes:['المركبات العضوية الأربعة: كربوهيدرات، دهون، بروتينات، أحماض نووية','الإنزيمات بروتينات تسرّع التفاعلات']},
- {t:'من الميكرو إلى النانو',num:'إثراء · تقنية النانو',cam:{x:.49,y:.5,z:1},mode:'scale',
+ {t:'من الميكرو إلى النانو',num:'إثراء · تقنية النانو',cam:{x:.5,y:.5,z:1},mode:'scale',
   txt:'اسحبي المقياس تحت. <em>الميكرومتر</em> جزء من مليون من المتر، و<em>النانومتر</em> جزء من مليار. تقنية النانو تشتغل على أشياء بحجم الرايبوسوم والغشاء.',
   hot:[],lab:[],
   notes:['1 ميكرومتر = 1000 نانومتر','المجهر الضوئي ما يميّز أصغر من 200 نانومتر تقريبًا: بعدها نحتاج المجهر الإلكتروني','تطبيقات النانو: جزيئات توصّل الدواء للخلية المريضة مباشرة']},
- {t:'اختبري نفسك',num:'09 · اختبار',cam:{x:.49,y:.47,z:1},mode:'quiz',
+ {t:'اختبري نفسك',num:'09 · اختبار',cam:{x:.5,y:.49,z:1},mode:'quiz',
   txt:'اضغطي على العضية الصحيحة في الصورة.',
   hot:['membrane','nucleus','ribosome','rer','ser','golgi','mito','lysosome','centriole','vacuole'],lab:[],
   notes:['ممكن تخلين الطالبات يجاوبن بالدور','بعد كل إجابة تطلع بطاقة العضية للمراجعة']},
@@ -419,10 +419,10 @@ const QUIZ = [
 
 /* ============================================================ */
 const $ = s => document.querySelector(s);
-const vp = $('#vp'), camEl = $('#cam'), vid = $('#vid'), ov = $('#ov'), hsLayer = $('#hsLayer');
+const vp = $('#vp'), camEl = $('#cam'), ov = $('#ov'), hsLayer = $('#hsLayer');
 const qs = new URLSearchParams(location.search);
 let ci = 0, cam = {x:.49,y:.47,z:1}, tgt = {...cam}, userZ = 1, sel = null, playing = true, divX = .5, divT = .5;
-let glow = [], typed = {}, quiz = {i:0, res:[]}, scaleV = 1, sound = true, lastT = performance.now(), chT0 = 0;
+let breath = 0, glow = [], typed = {}, quiz = {i:0, res:[]}, scaleV = 1, sound = true, lastT = performance.now(), chT0 = 0;
 
 /* ---------- sound: synthesised, no files ---------- */
 let AC = null;
@@ -491,7 +491,6 @@ function go(i, silent){
   const m = c.mode || '';
   $('#plant').style.opacity = m === 'plant' ? 1 : 0;
   $('#map').style.opacity = m === 'map' ? 1 : 0;
-  $('#still').style.opacity = (m === 'plant' || m === 'map') ? 1 : 0;
   $('#divh').style.display = (m === 'plant' || m === 'map') ? 'block' : 'none';
   $('#divh .sidel').textContent = m === 'plant' ? 'نباتية' : 'الخريطة';
   $('#divh .sider').textContent = m === 'plant' ? 'حيوانية' : 'الصورة';
@@ -509,7 +508,7 @@ function go(i, silent){
 function renderExtra(){
   const c = CH[ci], m = c.mode || '', ex = $('#extra');
   if(m === 'map'){
-    const sh = {membrane:37.0,cytoplasm:18.0,rer:10.1,mito:10.4,nucleus:8.6,ser:8.0,golgi:4.8,lysosome:1.3,nucleolus:1.0,centriole:.8};
+    const sh = {cytoplasm:30.7,membrane:26.1,mito:10.6,nucleus:8.5,rer:8.1,ser:7.7,golgi:4.0,nucleolus:1.6,centriole:1.6,lysosome:1.1};
     const cols = {membrane:'#ff8c6e',cytoplasm:'#18343c',rer:'#2e6eff',mito:'#ff4834',nucleus:'#b062ec',ser:'#50e6ff',golgi:'#ffce30',lysosome:'#46e26e',nucleolus:'#ff3caa',centriole:'#ecd6aa'};
     ex.innerHTML = `<div class="cap">من المقطع الظاهر · مقاسة من الصورة</div><div class="legend">` +
       Object.entries(sh).map(([k,v]) => `<div class="lg" data-k="${k}"><i style="background:${cols[k]}"></i><span>${H[k].ar}</span><b>${v.toFixed(1)}%</b></div>`).join('') +
@@ -622,7 +621,7 @@ window.addEventListener('pointerup', () => dragD = false);
 vp.addEventListener('pointerdown', e => { const m = CH[ci].mode; if((m === 'plant' || m === 'map') && !e.target.closest('.hs')){ dragD = true; dMove(e); } });
 
 /* ---------- play / pause ---------- */
-function setPlay(p){ playing = p; p ? vid.play().catch(()=>{}) : vid.pause();
+function setPlay(p){ playing = p;
   $('#pIcon').setAttribute('d', p ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'); $('#pst').textContent = p ? 'PLAYING' : 'PAUSED'; $('#live').textContent = p ? 'حيّة' : 'متوقفة'; }
 $('#playb').onclick = () => { setPlay(!playing); sfx.tick(); };
 
@@ -633,7 +632,8 @@ function frame(now){
   const goal = {x:tgt.x, y:tgt.y, z:tgt.z*userZ};
   cam.x += (goal.x - cam.x)*k; cam.y += (goal.y - cam.y)*k; cam.z += (goal.z - cam.z)*k;
   divX += (divT - divX)*(dragD ? 1 : 1 - Math.exp(-dt*2.4));
-  const base = fitBase(); S = base*cam.z; const mob = VW < 700;
+  const base = fitBase(); const mob = VW < 700;
+  if(playing) breath += dt; S = base*cam.z*(1 + 0.0045*Math.sin(breath*1.3));
   TX = VW/2 - cam.x*IW*S; TY = (VH - (mob? 64 : 92))/2 - cam.y*IH*S;
   camEl.style.transform = `translate(${TX}px,${TY}px) scale(${S})`;
   // divider: left side shows the plant / the map
@@ -678,7 +678,25 @@ function frame(now){
     }
   }
   drawOverlay(now, t);
+  ambient(dt);
   requestAnimationFrame(frame);
+}
+/* the living cell: specks of cytoplasm drift on a slow swirl inside the cut surface (picture px, 1600 x 1200) */
+const amb = $('#amb'), actx = amb.getContext('2d');
+const SPECK = Array.from({length:90}, () => newSpeck(true));
+function newSpeck(any){ for(;;){ const x = Math.random(), y = Math.random(); const e = ((x*100-50)/35)**2 + ((y*100-45)/36)**2;
+  if(e < 1) return {x:x*1600, y:y*1200, r:1.2 + Math.random()*2.6, a:.15 + Math.random()*.35, life: any ? Math.random()*14 : 0, max: 8 + Math.random()*8}; } }
+function ambient(dt){
+  actx.clearRect(0, 0, 1600, 1200); if(CH[ci].mode === 'map') return;
+  const tt = performance.now()/1000;
+  for(let i = 0; i < SPECK.length; i++){ const p = SPECK[i];
+    if(playing){ const dx = p.x - 800, dy = p.y - 540;
+      p.x += (-dy*0.018 + Math.sin(p.y*.01 + tt*.4)*9)*dt; p.y += (dx*0.018 + Math.cos(p.x*.01 + tt*.3)*9)*dt; p.life += dt; }
+    const e = ((p.x/16-50)/35)**2 + ((p.y/12-45)/36)**2;
+    if(e > 1 || p.life > p.max){ SPECK[i] = newSpeck(false); continue; }
+    const f = Math.min(1, p.life/1.5, (p.max - p.life)/1.5);
+    actx.beginPath(); actx.arc(p.x, p.y, p.r, 0, 6.283); actx.fillStyle = `rgba(235,255,255,${(p.a*f).toFixed(3)})`; actx.fill();
+  }
 }
 /* leader lines + the protein's road */
 function drawOverlay(now, t){
@@ -731,7 +749,6 @@ if(by){ $('#introBy').textContent = 'إعداد: ' + by + (school ? ' · ' + sch
 $('#go').onclick = () => { ac(); $('#intro').classList.add('out'); setPlay(true); sfx.whoosh(); };
 if(qs.has('auto') || qs.has('film')) $('#intro').classList.add('out');
 const start = parseInt(location.hash.slice(1)); go(isNaN(start) ? 0 : start, true);
-vid.play().catch(() => {});
 requestAnimationFrame(frame);
 window.CELL = {sfxLog, scr:(x,y)=>{const r=vp.getBoundingClientRect(); const p=scr(x,y); return [p[0]+r.left,p[1]+r.top];}, divScreen:()=>{const r=vp.getBoundingClientRect(); return [scr(divX*100,0)[0]+r.left, r.top+r.height/2];}, go, select, clickHot, chem, setPlay, get ci(){return ci}, set userZ(v){userZ = v; setSlider();}, setScale(v){scaleV = v; setSlider(); applyScale();}, setDiv(v){divT = v;}, answer};
 </script>

@@ -46,7 +46,7 @@ async function glide(x, y, ms = 700){
 }
 const wait = ms => p.waitForTimeout(ms);
 async function click(x, y, ms){ await glide(x, y, ms); await wait(120); await p.mouse.down(); await wait(70); await p.mouse.up(); }
-const SPOT = {nucleus:[51,31],mito:[38.5,65],golgi:[59,57],membrane:[21,72],lysosome:[52.5,67.5],rer:[24.5,47],ribosome:[30.5,58.6]};
+const SPOT = {nucleus:[31,31],mito:[46,75],golgi:[70,46],membrane:[16,78],lysosome:[33.5,74],rer:[24,49],ribosome:[42.5,58.3]};
 async function hot(id, ms = 800){ const [x, y] = await p.evaluate(a => CELL.scr(a[0], a[1]), SPOT[id]); await click(x, y, ms); }
 async function pill(i){ const r = await p.evaluate(i => { const e = document.querySelectorAll('.pill')[i]; e.scrollIntoView({inline:'center', block:'nearest'}); const b = e.getBoundingClientRect(); return [b.left + b.width/2, b.top + b.height/2]; }, i);
   await wait(250); const r2 = await p.evaluate(i => { const b = document.querySelectorAll('.pill')[i].getBoundingClientRect(); return [b.left + b.width/2, b.top + b.height/2]; }, i);

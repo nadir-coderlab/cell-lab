@@ -1,5 +1,15 @@
 # البرومبتات اللي ولّدت الخلية
 
+**النسخة الحالية في الموقع:** صور ChatGPT (حيوانية ونباتية بنفس الإطار)، كبّرناها ×2 على الجهاز بنموذج EDSR (`tools/upscale.py`)، والحركة بالكود بدل الفيديو.
+
+## برومبتات ChatGPT
+
+نفس وصف الخلية تحت، مع: «Create a landscape image (wide, 4:3)» في أوله. والنباتية طلبناها تعديل في نفس المحادثة مع «Keep the exact same camera angle, framing, size and position of the cell».
+
+---
+
+## النسخة الأولى (Seedream وSeedance من ElevenLabs)
+
 النماذج: Seedream 5.5 للصور (4:3، دقة 3K)، وSeedance 2.5 للفيديو (10 ثواني، 1080p، بدون صوت). كلها من ElevenLabs.
 
 ## الصورة 1: خلية حيوانية مقطوعة (طلبنا نسختين واخترنا الأولى)

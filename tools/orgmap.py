@@ -2,24 +2,14 @@
 and write a colour-coded map plus each organelle's share of the visible cell. Usage: orgmap.py in.png out.png out.json"""
 import sys, json, numpy as np, cv2
 src, out_png, out_json = sys.argv[1:4]
+cfg = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else None
 img = cv2.imread(src); H, W = img.shape[:2]
 S = 1600; img = cv2.resize(img, (S, int(S*H/W)), interpolation=cv2.INTER_AREA); H, W = img.shape[:2]
 lab = cv2.cvtColor(cv2.GaussianBlur(img, (7,7), 0), cv2.COLOR_BGR2LAB).astype(np.float32)
 lab[:,:,0] *= 0.45  # lighting changes brightness more than hue: weigh the colour, not the light
 P = lambda x, y: (int(W*x/100), int(H*y/100))
-samples = {  # class: points (percent of the frame) where it is unmistakable
- 'bg':        [(4,4),(95,95),(5,60),(96,40)],
- 'membrane':  [(40,82),(20,72),(80,76),(60,88),(13,52),(55,12),(30,85),(70,85),(48,77),(85,62),(25,25),(75,18),(40,10),(10,47),(88,48)],
- 'cytoplasm': [(16,53),(75,50),(82,60),(50,72),(30,24),(85,40)],
- 'nucleus':   [(48,30),(40,46),(52,40),(36,33),(46,50)],
- 'nucleolus': [(43,39),(44,41)],
- 'rough_er':  [(25,47),(28,40),(33,52),(36,58),(30,35)],
- 'smooth_er': [(61,32),(58,28),(64,38),(56,45)],
- 'golgi':     [(59,57),(66,56),(63,52),(68,60)],
- 'mito':      [(39,65),(26,40),(37,63),(60,21),(78,37),(25,28),(40,19),(74,52),(72,36),(18,44),(77,56)],
- 'lysosome':  [(52.5,67.5),(69.5,24.5),(81.5,43),(23.5,59.5)],
- 'centriole': [(67,40.5),(69,38.5)],
-}
+samples = {k: [tuple(p) for p in v] for k, v in cfg['samples'].items()}
+E = cfg['ellipse']  # cx, cy, rx, ry in percent; in_cut, out_cut, mito_out
 names = list(samples); refs = []
 for k in names:
     v = np.array([lab[P(x,y)[1], P(x,y)[0]] for x, y in samples[k]]); refs.append(v)
@@ -28,11 +18,11 @@ d = np.stack([np.min(np.linalg.norm(lab[:,:,None,:]-r[None,None,:,:], axis=3), a
 # where the cut surface is: an ellipse inside the rim (fitted by eye on this image). Outside it the bowl is all membrane;
 # well inside it nothing is membrane (salmon edges of the nucleus cut read as membrane otherwise).
 yy, xx = np.mgrid[0:H, 0:W]
-e = ((xx/W*100-48.5)/37.5)**2 + ((yy/H*100-43)/30)**2
-mi = names.index('membrane'); d[e < 0.86, mi] = 1e9
+e = ((xx/W*100-E['cx'])/E['rx'])**2 + ((yy/H*100-E['cy'])/E['ry'])**2
+mi = names.index('membrane'); d[e < E['in_cut'], mi] = 1e9
 cls = np.argmin(d, axis=2).astype(np.uint8)
-cls[(e > 1.0) & (cls != names.index('bg'))] = mi
-cls[(e > 0.8) & (cls == names.index('mito'))] = mi
+cls[(e > E['out_cut']) & (cls != names.index('bg'))] = mi
+cls[(e > E['mito_out']) & (cls == names.index('mito'))] = mi
 # majority filter to drop speckle
 bg = names.index('bg')
 v = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)[:,:,2]
