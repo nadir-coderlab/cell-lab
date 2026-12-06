@@ -158,7 +158,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 #v3d{position:absolute;inset:0;display:none;z-index:2;background:#000}
 #tw,#zt{position:absolute;inset:0;z-index:0;transform-origin:50% 46%;will-change:transform}
-#vp{cursor:grab}
+#vp{cursor:default}
 #vp img{-webkit-user-drag:none;user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}#vp.grab{cursor:grabbing}
 #zbtn{display:flex;gap:8px;flex:none}#zbtn button{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:700 24px/1 Thm;color:#fff}
 #zbtn button:hover{background:rgba(255,255,255,.14)}#zReset{font-size:22px!important}
@@ -1058,11 +1058,13 @@ vp.addEventListener('pointerdown', e => {
   if(e.button === 0 && !e.target.closest('.hs, #lb, button, input, #divh')) e.preventDefault();
   if(e.button !== 0 || e.target.closest('.hs') || e.target.closest('#divh') || !['img','zoom'].includes(curView)) return;
   if(curView === 'img' && ['plant','map','scale'].includes(CH[ci].mode || '')) return;
-  turn = {x:e.clientX, y:e.clientY, ry:rot.ty, rx:rot.tx, moved:false}; vp.setPointerCapture?.(e.pointerId);
+  turn = {x:e.clientX, y:e.clientY, cx:tgt.x, cy:tgt.y, zx:zs.tx, zy:zs.ty, moved:false}; vp.setPointerCapture?.(e.pointerId);
 });
 vp.addEventListener('pointermove', e => { if(!turn) return; const dx = e.clientX - turn.x, dy = e.clientY - turn.y;
   if(!turn.moved && Math.hypot(dx, dy) < 4) return; turn.moved = true; vp.classList.add('grab');
-  rot.ty = clamp(turn.ry - dx*.28, -55, 55); rot.tx = clamp(turn.rx + dy*.18, -30, 30); });
+  if(userZ <= 1.02) return;
+  if(curView === 'img'){ tgt.x = clamp(turn.cx - dx/(IW*S), .05, .95); tgt.y = clamp(turn.cy - dy/(IH*S), .05, .95); cam.x = tgt.x; cam.y = tgt.y; }
+  else { zs.tx = clamp(turn.zx - dx/(ZW*ZS2), .05, .95); zs.ty = clamp(turn.zy - dy/(ZH*ZS2), .05, .95); zs.x = zs.tx; zs.y = zs.ty; } });
 const endTurn = () => { if(turn && turn.moved){ vp.dataset.justPanned = 1; setTimeout(() => delete vp.dataset.justPanned, 60); } turn = null; vp.classList.remove('grab'); };
 vp.addEventListener('pointerup', endTurn); vp.addEventListener('pointercancel', endTurn);
 vp.addEventListener('dblclick', e => { if(!e.target.closest('.hs')) { resetView(); sfx.tick(); } });
