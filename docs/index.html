@@ -158,7 +158,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 #v3d{position:absolute;inset:0;display:none;z-index:2;background:#000}
 #tw,#zt{position:absolute;inset:0;z-index:0;transform-origin:50% 46%;will-change:transform}
-#vp{cursor:grab}#vp.grab{cursor:grabbing}
+#vp{cursor:grab}
+#vp img{-webkit-user-drag:none;user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}#vp.grab{cursor:grabbing}
 #zbtn{display:flex;gap:8px;flex:none}#zbtn button{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:700 24px/1 Thm;color:#fff}
 #zbtn button:hover{background:rgba(255,255,255,.14)}#zReset{font-size:22px!important}
 .nav{display:flex;gap:8px}.nav button{flex:1;padding:12px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font:700 16px Thm;color:#e3e7ea}
@@ -299,10 +300,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div id="vp">
       <div id="tw">
       <div id="cam">
-        <img id="still" src="media/animal.webp" alt="">
+        <img draggable="false" id="still" src="media/animal.webp" alt="">
         <canvas id="amb" width="1600" height="1200"></canvas>
-        <img id="plant" src="media/plant.webp" alt="">
-        <img id="map" src="media/map.webp" alt="">
+        <img draggable="false" id="plant" src="media/plant.webp" alt="">
+        <img draggable="false" id="map" src="media/map.webp" alt="">
       </div>
       <svg id="ov"></svg>
       <div id="hsLayer"></div>
@@ -310,7 +311,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <div class="vig"></div>
       <div id="v3d"></div>
       <div id="lb"></div>
-      <div id="zv"><div id="zt"><img id="zimgEl" alt=""><div id="zlab"></div></div></div>
+      <div id="zv"><div id="zt"><img draggable="false" id="zimgEl" alt=""><div id="zlab"></div></div></div>
       <div id="divh"><span class="sidel"></span><span class="sider"></span><div class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
     </div>
     <div id="chips"><span class="chip" id="credit">عمل الطالبة: ريفال نادر الرشيدي</span></div>
@@ -1052,7 +1053,9 @@ vp.addEventListener('wheel', e => { if(use3d() || curView === 'lab' || CH[ci].mo
 const rot = {x:0, y:0, tx:0, ty:0}; let turn = null;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function resetView(){ userZ = 1; setSlider(); tgt = {...CH[ci].cam}; rot.tx = 0; rot.ty = 0; zs.tx = .5; zs.ty = .5; }
+vp.addEventListener('dragstart', e => e.preventDefault());
 vp.addEventListener('pointerdown', e => {
+  if(e.button === 0 && !e.target.closest('.hs, #lb, button, input, #divh')) e.preventDefault();
   if(e.button !== 0 || e.target.closest('.hs') || e.target.closest('#divh') || !['img','zoom'].includes(curView)) return;
   if(curView === 'img' && ['plant','map','scale'].includes(CH[ci].mode || '')) return;
   turn = {x:e.clientX, y:e.clientY, ry:rot.ty, rx:rot.tx, moved:false}; vp.setPointerCapture?.(e.pointerId);
