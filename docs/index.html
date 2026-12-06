@@ -255,7 +255,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 <div id="intro">
   <div class="in">
-    <div class="k">أحياء · الفصل 8 · 8-1 التراكيب الخلوية والعضيات</div>
+    <div class="k">أحياء · الفصل 8 · <bdi dir="ltr">8-1</bdi> التراكيب الخلوية والعضيات</div>
     <h1>رحلة داخل الخلية</h1>
     <p>خلية حيوانية مقطوعة نصين، وحيّة. اضغط على أي عضية تعرف وظيفتها، قرّب لين تشوف الميتوكوندريا، وقارنها بالخلية النباتية.</p>
     <div class="by" id="introBy"></div>
@@ -486,7 +486,7 @@ function go(i, silent){
   tgt = {...c.cam}; userZ = 1; setSlider(); glow = [];
   document.querySelectorAll('.pill').forEach((p, k) => p.classList.toggle('on', k === ci));
   document.querySelectorAll('.pill')[ci].scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
-  $('#chNum').textContent = c.num; $('#chTitle').textContent = c.t; $('#chText').innerHTML = c.txt;
+  $('#chNum').innerHTML = c.num.replace(/(\d+-\d+)/, '<bdi dir="ltr">$1</bdi>'); $('#chTitle').textContent = c.t; $('#chText').innerHTML = c.txt;
   $('#notesList').innerHTML = (c.notes||[]).map(n => `<li>${n}</li>`).join('');
   const m = c.mode || '';
   $('#plant').style.opacity = m === 'plant' ? 1 : 0;
