@@ -17,7 +17,7 @@ const SVGPAT = {
 };
 const SLIDES = [
   {k:'A', live:true, img:'media/zoom/09.webp', pos:'30% 50%', yes:'خلية بكتيريا: لها غشاء بلازمي وسيتوبلازم ومادة وراثية.'},
-  {k:'B', live:false, svg:'salt', yes:'بلورات ملح الطعام: ذرات وجزيئات مرتبة، لكنها لا تكوّن خلايا.'},
+  {k:'B', live:false, svg:'salt', yes:'بلورات ملح الطعام: أيونات مرتبة في شبكة بلورية، وليست خلايا.'},
   {k:'C', live:true, img:'media/animal.webp', pos:'50% 50%', yes:'خلية حيوانية: لها غشاء بلازمي ونواة وعضيات.'},
   {k:'D', live:false, svg:'sand', yes:'حبيبات رمل: لا توجد فيها خلايا.'},
   {k:'E', live:true, img:'media/plant.webp', pos:'50% 50%', yes:'خلية نباتية: لها جدار خلوي وغشاء بلازمي ونواة.'},
@@ -26,19 +26,19 @@ const SLIDES = [
 BD.intro = {
   stage(el){
     const st = {};
-    el.innerHTML = `<div class="bd-h">صنّفي الشرائح <small>انظري في كل شريحة، ثم اختاري: حي أم غير حي؟</small></div>
+    el.innerHTML = `<div class="bd-h">هل تظهر خلايا في هذه العينة؟</div>
       <div class="slides">${SLIDES.map(s => `<div class="slide" data-k="${s.k}">
         <div class="eye" style="${s.img ? `background:url(${s.img}) ${s.pos}/220% no-repeat` : `background:url(&quot;data:image/svg+xml,${encodeURIComponent(SVGPAT[s.svg])}&quot;) center/cover`}"></div>
         <div class="sk">شريحة ${s.k}</div>
-        <div class="two"><button data-v="1">مخلوق حي</button><button data-v="0">غير حي</button></div>
+        <div class="two"><button data-v="1">تظهر خلايا</button><button data-v="0">لا تظهر خلايا</button></div>
         <div class="fb"></div></div>`).join('')}</div>
       <div class="score" id="iScore"></div>`;
     el.querySelectorAll('.slide').forEach(card => card.querySelectorAll('button').forEach(b => b.onclick = () => {
       const s = SLIDES.find(x => x.k === card.dataset.k); const ok = (b.dataset.v === '1') === s.live; st[s.k] = ok;
       card.classList.remove('ok', 'no'); card.classList.add(ok ? 'ok' : 'no'); ok ? good() : bad();
-      card.querySelector('.fb').innerHTML = (ok ? '✓ ' : '✗ ') + (s.live ? '<b>مخلوق حي</b>. ' : '<b>غير حي</b>. ') + s.yes;
+      card.querySelector('.fb').innerHTML = (ok ? '✓ ' : '✗ ') + (s.live ? '<b>تظهر خلايا</b>: ' : '<b>لا تظهر خلايا</b>: ') + s.yes;
       const n = Object.keys(st).length, c = Object.values(st).filter(Boolean).length;
-      el.querySelector('#iScore').textContent = n === SLIDES.length ? `صنّفتِ ${c} من ${SLIDES.length} صحيحة` : '';
+      el.querySelector('#iScore').textContent = n === SLIDES.length ? `إجاباتكِ الصحيحة: ${c} من ${SLIDES.length}` : '';
     }));
   },
   panel(ex){
@@ -65,7 +65,7 @@ BD.l81 = {
     let ions = '';
     for(let i = 0; i < 10; i++) ions += glu(380 + (i%5)*28, 70 + Math.floor(i/5)*22, 'g' + i);
     for(let i = 0; i < 14; i++) ions += ca(560 + (i%7)*34, 100 + Math.floor(i/7)*26, 'c' + i);
-    el.innerHTML = `<div class="bd-h">تفسير الشكل <small>اضغطي «التالي» لتتابعي ما يحدث للخلية العصبية</small></div>
+    el.innerHTML = `<div class="bd-h">تفسير الشكل <small>اضغطي «الخطوة التالية» لتتابعي ما يحدث للخلية العصبية</small></div>
     <svg class="dia" viewBox="0 0 900 600">
       <defs><filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
       <path d="M330 20 Q450 -10 570 20 L560 60 Q450 90 340 60 Z" fill="#3a2f5c" stroke="#8f7dd6" stroke-width="2"/>
@@ -84,7 +84,7 @@ BD.l81 = {
       <g id="alarm" opacity="0"><rect x="250" y="438" width="400" height="50" rx="25" fill="#5a1a1a" stroke="#ff7a6b" stroke-width="2"/>
         <text x="450" y="470" class="lbl" text-anchor="middle" fill="#ffd1cb">خلل في الاتزان الداخلي</text></g>
     </svg>
-    <div class="ctrl"><button id="p81">السابق</button><div class="dots" id="d81"></div><button id="n81" class="pri">التالي</button></div>
+    <div class="ctrl"><button id="p81">الخطوة السابقة</button><div class="dots" id="d81"></div><button id="n81" class="pri">الخطوة التالية</button></div>
     <div class="cap-t" id="t81"></div>`;
     let s = 0; const svg = el.querySelector('svg');
     const pos = (id, x, y, op = 1) => { const g = svg.querySelector('#' + id); g.style.transform = `translate(${x}px,${y}px)`; g.style.opacity = op; };
@@ -408,7 +408,7 @@ BD.bank = {
       el.innerHTML = `<div class="bd-h">${q.s} <small>سؤال ${i + 1} من ${BANK.length + 1}</small></div>${bar}
         <div class="qwrap">${q.img ? `<div class="qimg"><img src="media/zoom/${q.img}.webp" alt="">${(q.marks||[]).map(m => `<b style="left:${m[0]}%;top:${m[1]}%">${m[2]}</b>`).join('')}</div>` : ''}
         <div class="qtx"><div class="qq">${q.q}</div><div class="opts">${q.c.map((c, k) => `<button data-k="${k}"><span>${'أبجد'[k]}</span>${c}</button>`).join('')}</div>
-        <div class="res" id="br"></div><div class="ctrl" style="justify-content:flex-start"><button id="bn" class="pri" style="display:none">التالي</button></div></div></div>
+        <div class="res" id="br"></div><div class="ctrl" style="justify-content:flex-start"><button id="bn" class="pri" style="display:none">السؤال التالي</button></div></div></div>
         <div class="fine">الإجابات من إعداد الموقع؛ فالكتاب لا يطبع مفتاح الإجابات.</div>`;
       el.querySelectorAll('.opts button').forEach(b => b.onclick = () => { if(res[i] !== undefined) return; const k = +b.dataset.k, ok = k === q.a; res[i] = ok; ok ? good() : bad();
         el.querySelectorAll('.opts button').forEach(x => { const kk = +x.dataset.k; x.classList.toggle('ok', kk === q.a); x.classList.toggle('no', kk === k && !ok); });
