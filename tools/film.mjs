@@ -79,14 +79,14 @@ await pill(9); await wait(2000); await hot('golgi', 600); await wait(1300);  // 
 await pill(10); await wait(1400); await clickSel('#go82', 600); await wait(2600);   // data lab 8-2
 await pill(13); await wait(1500); await spin(W*.7, H*.3, -W*.4, 1500); await wait(500);   // plant
 await pill(15); await wait(1500); await clickSel('.chips button[data-f=p]', 600); await wait(1500);   // table 8-1
-await pill(17); await wait(1600);                                             // 8-2 organic chemistry
-await pill(19); await wait(2200); await spot(2); await wait(1400);           // lipids
-await pill(20); await wait(1400); await clickSel('.bar[data-k=GG] rect', 600); await wait(2000);   // data lab 8-3
-await pill(22); await wait(1600); await clickSel('[data-e="1"]', 600); await wait(1800);   // enzymes
-await pill(24); await wait(2200); await spot(0); await wait(1300);           // nanotechnology
-await pill(26); await wait(1300); await clickSel('[data-s=glu]', 500); await clickSel('#w45', 500); await wait(700); await clickSel('#test', 500); await wait(1800);   // dialysis lab
-await pill(27); await wait(1300); await clickSel('.flip', 500); await wait(1400);   // vocabulary
-await pill(28); await wait(1300); await clickSel('.opts button[data-k="1"]', 600); await wait(1600);   // chapter assessment
+await pill(16); await wait(1600);                                             // 8-2 organic chemistry
+await pill(18); await wait(2200); await spot(2); await wait(1400);           // lipids
+await pill(19); await wait(1400); await clickSel('.bar[data-k=GG] rect', 600); await wait(2000);   // data lab 8-3
+await pill(21); await wait(1600); await clickSel('[data-e="1"]', 600); await wait(1800);   // enzymes
+await pill(23); await wait(2200); await spot(0); await wait(1300);           // nanotechnology
+await pill(24); await wait(1300); await clickSel('[data-s=glu]', 500); await clickSel('#w45', 500); await wait(700); await clickSel('#test', 500); await wait(1800);   // dialysis lab
+await pill(25); await wait(1300); await clickSel('.flip', 500); await wait(1400);   // vocabulary
+await pill(26); await wait(1300); await clickSel('.opts button[data-k="1"]', 600); await wait(1600);   // chapter assessment
 await pill(29); await wait(1500); await hot('nucleus', 700); await wait(1500);   // quiz
 await pill(0); await wait(2200);
 await glide(W*.5, H*1.2, 900); await wait(600);
