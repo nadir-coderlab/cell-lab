@@ -8,11 +8,11 @@ await p.goto(url + '?auto=1', {waitUntil:'networkidle'}); await p.waitForTimeout
 const n = await p.evaluate(() => document.querySelectorAll('.pill').length);
 for (let i = 0; i < n; i++) {
   await p.evaluate(i => CELL.go(i), i); await p.waitForTimeout(2600);
-  if (i === 8) { await p.evaluate(() => CELL.setDiv(.42)); await p.waitForTimeout(1200); }
-  if (i === 9) { await p.evaluate(() => CELL.setDiv(.55)); await p.waitForTimeout(1200); }
-  if (i === 10) { await p.evaluate(() => CELL.chem('protein')); await p.waitForTimeout(1800); }
-  if (i === 11) { await p.evaluate(() => CELL.setScale(.33)); await p.waitForTimeout(1800); }
-  if (i === 12) { await p.evaluate(() => CELL.answer('nucleus')); await p.waitForTimeout(600); }
+  if (i === 7) { await p.evaluate(() => CELL.setDiv(.42)); await p.waitForTimeout(1200); }
+  if (i === 8) { await p.evaluate(() => CELL.setDiv(.55)); await p.waitForTimeout(1200); }
+  if (i === 9) { await p.evaluate(() => CELL.chem('protein')); await p.waitForTimeout(1800); }
+  if (i === 10) { await p.evaluate(() => CELL.setScale(.33)); await p.waitForTimeout(1800); }
+  if (i === 11) { await p.evaluate(() => CELL.answer('nucleus')); await p.waitForTimeout(600); }
   await p.screenshot({path:`${out}/${w}_${String(i).padStart(2,'0')}.jpg`, quality:80, fullPage: mob});
 }
 console.log('errors:', errs.length ? errs : 'none'); await b.close();

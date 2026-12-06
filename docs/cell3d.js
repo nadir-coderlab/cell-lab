@@ -192,6 +192,7 @@ export function mount(host, opts = {}){
     g.position.set(x, CUT + .15, z); g.rotation.y = ry; plant.add(tag(g, 'chloro')); return g; });
   anchor.chloro = new THREE.Object3D(); anchor.chloro.position.set(0, .9, 0); chloros[0].add(anchor.chloro);
 
+  const AIM = {nucleus:nucG, nucleolus:nucG, golgi:golG, vesicle:golG, mito:mitos[1], lysosome:lysos[0], centriole:cenG, ser:serG, vacuole:vacs[0], chloro:chloros[0]};
   // ---------- animal <-> plant
   const animalOnly = [...lysos, cenG]; const N0 = nucG.position.clone(), G0 = golG.position.clone();
   const N1 = new THREE.Vector3(-5.2, 2.3, -3), G1 = new THREE.Vector3(6.2, CUT + .15, 2.2);
@@ -206,7 +207,7 @@ export function mount(host, opts = {}){
     el.querySelector('.dot').onclick = el.querySelector('.lb').onclick = e => { e.stopPropagation(); pick(id); };
     layer.appendChild(el); return labels[id] = {el, vis:0}; }
   let shown = [], sel = null;
-  function setLabels(ids){ shown = ids.slice(); }
+  function setLabels(ids){ shown = ids.slice(); for(const L of Object.values(labels)) L.el.classList.remove('ok', 'no'); }
 
   // ---------- picking
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let down = null, hoverId = null;
@@ -223,7 +224,8 @@ export function mount(host, opts = {}){
   function pick(id){ sel = id; if(!shown.includes(id)) shown.push(id); opts.onPick?.(id); }
 
   // ---------- loop
-  let running = false, raf = 0, last = performance.now(), wantDist = null;
+  let running = false, raf = 0, last = performance.now(), wantDist = null, baseDist = 34, goalT = null, goalPhi = null, hl = [];
+  const sph = new THREE.Spherical();
   const tmp = new THREE.Vector3(), glowMats = new Map();
   function frame(now){
     if(!running) return; raf = requestAnimationFrame(frame);
@@ -233,6 +235,9 @@ export function mount(host, opts = {}){
     plant.traverse(o => { if(o.material){ o.material.transparent = true; o.material.opacity = (o.userData.baseOp ??= o.material.opacity)*mk; } });
     animalOnly.forEach(o => { o.visible = mk < .98; o.scale.setScalar(1 - mk*.999); });
     mitos[5].visible = mk < .5; nucG.position.lerpVectors(N0, N1, mk); nucG.scale.setScalar(1 - .14*mk); golG.position.lerpVectors(G0, G1, mk);
+    if(goalT){ const k = Math.min(1, dt*3.2); tmp.copy(goalT).sub(controls.target).multiplyScalar(k); controls.target.add(tmp); camera.position.add(tmp); if(tmp.lengthSq() < 1e-6) goalT = null; }
+    if(goalPhi !== null){ tmp.copy(camera.position).sub(controls.target); sph.setFromVector3(tmp); sph.phi += (goalPhi - sph.phi)*Math.min(1, dt*2.5);
+      tmp.setFromSpherical(sph); camera.position.copy(controls.target).add(tmp); if(Math.abs(goalPhi - sph.phi) < .002) goalPhi = null; }
     if(wantDist !== null){ const d = camera.position.distanceTo(controls.target); const nd = d + (wantDist - d)*Math.min(1, dt*4);
       tmp.copy(camera.position).sub(controls.target).setLength(nd); camera.position.copy(controls.target).add(tmp); if(Math.abs(nd - wantDist) < .05) wantDist = null; }
     controls.update();
@@ -240,7 +245,7 @@ export function mount(host, opts = {}){
     const t = now/1000; mitos.forEach((m, i) => m.position.y = CUT + .08 + .05*Math.sin(t*1.3 + i)); lysos.forEach((l, i) => l.position.y = CUT + .25 + .07*Math.sin(t*1.7 + i*2));
     // selected organelle glows
     for(const [id, objs] of Object.entries(byId)) objs.forEach(o => o.traverse(m => { if(!m.isMesh || !m.material.emissive) return;
-      const on = id === sel || (id === hoverId && id !== 'cytoplasm' && id !== 'membrane'); m.material.emissive.setHex(on ? 0x332200 : 0); m.material.emissiveIntensity = on ? .6 + .4*Math.sin(t*5) : 0; }));
+      const on = id === sel || hl.includes(id) || (id === hoverId && id !== 'cytoplasm' && id !== 'membrane'); m.material.emissive.setHex(on ? 0x332200 : 0); m.material.emissiveIntensity = on ? .6 + .4*Math.sin(t*5) : 0; }));
     renderer.render(scene, camera);
     // labels
     const w = W(), h = H(); const mob = w < 700;
@@ -258,8 +263,14 @@ export function mount(host, opts = {}){
   function stop(){ running = false; cancelAnimationFrame(raf); }
   function resize(){ renderer.setSize(W(), H()); camera.aspect = W()/H(); camera.updateProjectionMatrix(); }
   addEventListener('resize', () => running && resize());
-  return {start, stop, setMode, setLabels, select(id){ sel = id; if(id && !shown.includes(id)) shown.push(id); },
-    zoom(z){ wantDist = 34/z; }, setAuto(v){ auto = v; controls.autoRotate = v; }, get mode(){ return mode; },
+  return {debug(){ return {pos:camera.position.toArray().map(v => +v.toFixed(2)), dist:+camera.position.distanceTo(controls.target).toFixed(2), auto:controls.autoRotate}; }, start, stop, setMode, setLabels, select(id){ sel = id; if(id && !shown.includes(id)) shown.push(id); },
+    zoom(z){ wantDist = baseDist/z; },
+    focus(f = {}){ baseDist = f.dist || 34; wantDist = baseDist; goalPhi = f.phi ?? 1.0;
+      const o = f.id && (AIM[f.id] || byId[f.id]?.[0]);
+      goalT = o ? (o.getWorldPosition(new THREE.Vector3()).setY(Math.max(1.5, o.getWorldPosition(new THREE.Vector3()).y))) : new THREE.Vector3(0, 1.5, 0); },
+    aim(id, dist){ const o = AIM[id]; if(!o) return; goalT = o.getWorldPosition(new THREE.Vector3()); if(dist){ baseDist = dist; wantDist = dist; } },
+    highlight(ids){ hl = ids || []; },
+    mark(id, cls){ const L = label(id); if(!L) return; L.el.classList.remove('ok', 'no'); if(cls) L.el.classList.add(cls); if(!shown.includes(id)) shown.push(id); }, setAuto(v){ auto = v; controls.autoRotate = v; }, get mode(){ return mode; },
     view(theta, phi){ const d = camera.position.distanceTo(controls.target); camera.position.setFromSphericalCoords(d, phi, theta).add(controls.target); },
     screenOf(id){ const a = anchor[id]; if(!a) return null; a.getWorldPosition(tmp); tmp.project(camera); const r = host.getBoundingClientRect(); return [r.left + (tmp.x*.5 + .5)*W(), r.top + (-tmp.y*.5 + .5)*H()]; },
     canvas: renderer.domElement};

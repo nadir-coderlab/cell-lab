@@ -158,6 +158,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #scalebar b{font:700 13px var(--mono);direction:ltr;text-shadow:0 1px 4px #000}
 
 #v3d{position:absolute;inset:0;display:none;z-index:2;background:#000}
+.vt{display:flex;gap:4px;padding:3px;border-radius:13px;background:rgba(10,12,14,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.vt button{padding:0 14px;height:32px;border-radius:10px;font:700 14px Thm;color:#c3c8cc}
+.vt button.on{background:var(--gold);color:#16120a}
 .seg{display:flex;gap:6px;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);align-self:flex-start}
 .seg button{padding:8px 16px;border-radius:999px;font:600 15px Thm;color:#c3c8cc}
 .seg button.on{background:var(--gold);color:#16120a}
@@ -240,8 +243,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <div id="v3d"></div>
       <div id="divh"><span class="sidel"></span><span class="sider"></span><div class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
     </div>
-    <div id="chips"><span class="chip"><span class="r">●</span> <span id="live">حيّة</span></span><span class="chip" id="zchip">×1.0</span><span class="chip" id="credit">عمل الطالبة: ريفال نادر الرشيدي</span></div>
+    <div id="chips"><span class="chip"><span class="r">●</span> <span id="live">حيّة</span></span><span class="chip" id="credit">عمل الطالبة: ريفال نادر الرشيدي</span></div>
     <div id="tools">
+      <div class="vt" id="vt"><button data-v="3d" class="on">مجسّم</button><button data-v="img">صورة</button></div>
       <button class="tb" id="bNotes" title="ملاحظات المقدّمة (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></button>
       <button class="tb" id="bSound" title="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
       <button class="tb" id="bFull" title="ملء الشاشة (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -250,7 +254,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div id="notes"><h4>ملاحظات المقدّمة</h4><ul id="notesList"></ul></div>
     <div id="bar">
       <button id="playb" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path id="pIcon" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-      <div id="blab"><b>الخلية الحيوانية</b><span id="pst">PLAYING</span></div>
+      <div id="blab"><b>الخلية الحيوانية</b></div>
       <div id="sl"><div class="trk"></div><div class="fil"></div><div class="knob"></div><div class="ticks"></div></div>
       <div id="sv"><span id="svc">التكبير</span><b id="svv">×1.0</b></div>
     </div>
@@ -266,8 +270,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <p>خلية حيوانية مقطوعة لنرى ما بداخلها. اضغطي على أي عضية لتعرفي وظيفتها، وقرّبي الصورة، وقارنيها بالخلية النباتية، وأديري النموذج المجسّم من كل الزوايا.</p>
     <div class="by" id="introBy">عمل الطالبة: ريفال نادر الرشيدي</div>
     <button class="btn go" id="go">ابدئي الرحلة <svg width="18" height="18" viewBox="0 0 24 24" fill="#16120a"><path d="M16 5v14L5 12z"/></svg></button>
-    <small>يعمل على الجوال والحاسوب وشاشة الفصل</small>
-  </div>
+      </div>
 </div>
 <div id="toast"></div>
 
@@ -363,47 +366,43 @@ const SIZES = [ // µm, for the micro-to-nano ruler
 const PATH = [[41,47],[45,54],[52,50],[58,45],[65,46],[70,50],[74,57],[80,60],[86.5,61]]; // protein's road: nucleus -> RER -> Golgi -> vesicle -> membrane
 
 const CH = [
- {t:'الخلية: وحدة بناء المخلوقات الحية',num:'00 · نظرة عامة',cam:{x:.5,y:.49,z:1},
+ {t:'الخلية: وحدة بناء المخلوقات الحية',num:'00 · نظرة عامة',f3:{dist:34,phi:1.0},cam:{x:.5,y:.49,z:1},
   txt:'هذه <em>خلية حيوانية</em> حقيقية النواة قُطعت لنرى ما بداخلها. تحتوي الخلية على تراكيب متخصصة تُسمّى <em>العضيات</em>، ولكل عضية وظيفة محددة، وتعمل العضيات معًا كما تعمل أقسام المصنع.',
   hot:['membrane','nucleus','rer','golgi','mito','lysosome','ser','centriole'],lab:['nucleus','mito','golgi','membrane'],
   notes:['اسألي الطالبات: كم خلية في جسم الإنسان؟ (نحو 30 تريليون خلية)','يبلغ قطر الخلية الحيوانية نحو 20 ميكرومترًا، فلا تُرى بالعين المجردة','الألوان للتوضيح، والخلية الحقيقية شبه شفافة']},
- {t:'الخلية من كل الزوايا',num:'01 · نموذج مجسّم',cam:{x:.5,y:.49,z:1},mode:'3d',
-  txt:'نموذج ثلاثي الأبعاد للخلية. <em>اسحبي بالفأرة</em> أو بإصبعك لتدويرها يمينًا ويسارًا وأعلى وأسفل، واستخدمي <em>عجلة الفأرة</em> للتقريب، واضغطي على أي عضية لتعرفي اسمها ووظيفتها.',
-  hot:[],lab:['nucleus','golgi','mito','rer','membrane'],
-  notes:['أديري الخلية لتري الغشاء البلازمي يحيط بها من الأسفل','بدّلي إلى الخلية النباتية لتظهر الجدار الخلوي والبلاستيدات الخضراء والفجوة المركزية']},
- {t:'الغشاء البلازمي والسيتوبلازم',num:'02 · الحدود والبيئة الداخلية',cam:{x:.22,y:.62,z:1.8},
+ {t:'الغشاء البلازمي والسيتوبلازم',num:'01 · الحدود والبيئة الداخلية',f3:{dist:27,phi:1.3},cam:{x:.22,y:.62,z:1.8},
   txt:'يحيط <em>الغشاء البلازمي</em> بالخلية ويضبط ما يدخل إليها وما يخرج منها. وداخله <em>السيتوبلازم</em>، وهو بيئة شبه سائلة يدعمها <em>الهيكل الخلوي</em> المكوّن من خيوط بروتينية.',
   hot:['membrane','cytoplasm','cytoskeleton'],lab:['membrane','cytoplasm','cytoskeleton'],sel:'membrane',
   notes:['الغشاء البلازمي اختياري النفاذية','نموذج الفسيفساء السائل: طبقتان من الدهون المفسفرة تتحرك فيهما البروتينات','الهيكل الخلوي: أنيبيبات دقيقة وخيوط دقيقة']},
- {t:'النواة: مركز التحكم',num:'03 · النواة',cam:{x:.37,y:.37,z:2.0},
+ {t:'النواة: مركز التحكم',num:'02 · النواة',f3:{id:'nucleus',dist:13,phi:.95},cam:{x:.37,y:.37,z:2.0},
   txt:'تنظّم <em>النواة</em> عمليات الخلية، وفيها DNA الذي يخزّن المعلومات اللازمة لبناء البروتينات. ويحيط بها <em>غلاف نووي</em> مزدوج فيه ثقوب، وداخلها <em>النوية</em> التي تُنتج الرايبوسومات.',
   hot:['nucleus','nucleolus'],lab:['nucleus','nucleolus'],sel:'nucleus',
   notes:['الكروماتين: DNA معقد يرتبط ببروتين وينتشر داخل النواة','قيست الأحجام في الموقع من الصورة على أساس أن قطر النواة 6 ميكرومترات']},
- {t:'بناء البروتين',num:'04 · الرايبوسومات والشبكة الإندوبلازمية',cam:{x:.38,y:.52,z:1.5},
+ {t:'بناء البروتين',num:'03 · الرايبوسومات والشبكة الإندوبلازمية',f3:{id:'nucleus',dist:18,phi:1.0},cam:{x:.38,y:.52,z:1.5},
   txt:'<em>الرايبوسومات</em> عضيات تساعد الخلية على صنع البروتين. والرايبوسومات المرتبطة بـ<em>الشبكة الإندوبلازمية الخشنة</em> تجعل سطحها خشنًا، أما <em>الملساء</em> فلا رايبوسومات عليها، وتبني الكربوهيدرات المعقدة والدهون.',
   hot:['ribosome','rer','ser'],lab:['ribosome','rer','ser'],sel:'rer',
   notes:['الشبكة الإندوبلازمية نظام من أكياس وقنوات متصلة ومتداخلة','الرايبوسومات الحرة تصنع بروتينات تُستخدم داخل الخلية']},
- {t:'جهاز جولجي',num:'05 · رحلة البروتين',cam:{x:.64,y:.52,z:1.6},flow:1,
+ {t:'جهاز جولجي',num:'04 · رحلة البروتين',f3:{id:'golgi',dist:16,phi:1.0},cam:{x:.64,y:.52,z:1.6},flow:1,
   txt:'تابعي النقاط: يخرج البروتين من <em>الشبكة الإندوبلازمية الخشنة</em> إلى <em>جهاز جولجي</em> الذي يعدّله ويرتّبه ويغلّفه في <em>حويصلات</em> تتجه إلى الغشاء البلازمي.',
   hot:['rer','golgi','vesicle','membrane'],lab:['golgi','vesicle','rer'],sel:'golgi',
   notes:['الترتيب: النواة ← الرايبوسوم ← الشبكة الخشنة ← جهاز جولجي ← الحويصلة ← الغشاء البلازمي','تلتحم الحويصلة بالغشاء البلازمي فتُطلق البروتين خارج الخلية، مثل إفراز الإنسولين']},
- {t:'الميتوكندريا: مصانع الطاقة',num:'06 · الطاقة',cam:{x:.46,y:.745,z:2.9},
+ {t:'الميتوكندريا: مصانع الطاقة',num:'05 · الطاقة',f3:{id:'mito',dist:9,phi:.95},cam:{x:.46,y:.745,z:2.9},
   txt:'تحوّل <em>الميتوكندريا</em> جزيئات المواد المغذية، وخصوصًا السكريات، إلى طاقة قابلة للاستخدام. ولها غشاء خارجي وغشاء داخلي <em>كثير الطيّات</em> يزيد مساحة السطح.',
   hot:['mito'],lab:['mito'],sel:'mito',
   notes:['تكثر الميتوكندريا في خلايا العضلات والقلب لحاجتها إلى الطاقة','لاحظي الطيّات في الغشاء الداخلي']},
- {t:'الفجوات والأجسام المحللة والمريكزات',num:'07 · عضيات أخرى',cam:{x:.4,y:.5,z:1.2},
+ {t:'الفجوات والأجسام المحللة والمريكزات',num:'06 · عضيات أخرى',f3:{dist:28,phi:.9},cam:{x:.4,y:.5,z:1.2},
   txt:'<em>الفجوات</em> تخزّن المواد مؤقتًا، و<em>الأجسام المحللة</em> تهضم العضيات وجزيئات المواد الزائدة، و<em>المريكزات</em> تعمل في أثناء انقسام الخلية.',
   hot:['lysosome','vacuole','centriole'],lab:['lysosome','vacuole','centriole'],sel:'lysosome',
   notes:['الأجسام المحللة تهضم أيضًا البكتيريا والفيروسات التي تدخل الخلية','المريكزات توجد في الخلايا الحيوانية ومعظم الطلائعيات']},
- {t:'خلية حيوانية أم نباتية؟',num:'08 · المقارنة',cam:{x:.5,y:.49,z:1},mode:'plant',
-  txt:'اسحبي الخط. تحتوي الخلية النباتية على تراكيب لا توجد في الخلية الحيوانية: <em>الجدار الخلوي</em> و<em>البلاستيدات الخضراء</em> و<em>فجوة مركزية كبيرة</em>.',
+ {t:'خلية حيوانية أم نباتية؟',num:'07 · المقارنة',f3:{dist:32,phi:1.0},cam:{x:.5,y:.49,z:1},mode:'plant',
+  txt:'قارني بين الخليتين. تحتوي الخلية النباتية على تراكيب لا توجد في الخلية الحيوانية: <em>الجدار الخلوي</em> و<em>البلاستيدات الخضراء</em> و<em>فجوة مركزية كبيرة</em>.',
   hot:['golgi','lysosome','centriole','vesicle'],plant:['wall','chloro','cvac','pnucleus','pmito','pser'],lab:['wall','chloro','cvac','centriole','golgi'],sel:'chloro',
   notes:['الخليتان بالحجم والإطار نفسيهما لتكون المقارنة عادلة','لاحظي أن النواة أُزيحت جانبًا بسبب الفجوة المركزية الكبيرة']},
- {t:'خريطة العضيات',num:'09 · القياس من الصورة',cam:{x:.5,y:.49,z:1},mode:'map',
+ {t:'خريطة العضيات',num:'08 · القياس من الصورة',cam:{x:.5,y:.49,z:1},mode:'map',
   txt:'صنّف الحاسوب كل نقطة في الصورة حسب لونها إلى أقرب عضية، ثم حسب نسبة ما تشغله كل عضية من <em>المقطع الظاهر</em>. اسحبي الخط بين الصورة والخريطة.',
   hot:[],lab:[],
   notes:['هذا قياس للنموذج المرسوم، وليس للخلية الحقيقية','استُخدم برنامج لفرز الألوان (OpenCV)']},
- {t:'كيمياء الخلية',num:'8-2 · مكونات الخلية',cam:{x:.5,y:.49,z:1},mode:'chem',
+ {t:'كيمياء الخلية',num:'8-2 · مكونات الخلية',f3:{dist:32,phi:1.0},cam:{x:.5,y:.49,z:1},mode:'chem',
   txt:'يشكّل <em>الماء</em> نحو 70% من كتلة الخلية، ومعظم الباقي <em>مركبات عضوية</em>: الكربوهيدرات والدهون والبروتينات والأحماض النووية. اضغطي على أي مركّب لتري أين يعمل في الخلية.',
   hot:['cytoplasm','ribosome','rer','membrane','ser','mito','nucleus','nucleolus'],lab:[],
   notes:['المركبات العضوية الأربعة: الكربوهيدرات، الدهون، البروتينات، الأحماض النووية','الإنزيمات بروتينات تسرّع التفاعلات الكيميائية']},
@@ -411,7 +410,7 @@ const CH = [
   txt:'اسحبي المقياس أسفل الصورة. <em>الميكرومتر</em> جزء من مليون جزء من المتر، و<em>النانومتر</em> جزء من مليار جزء من المتر. وتتعامل تقنية النانو مع مواد في حجم الرايبوسوم وسُمك الغشاء.',
   hot:[],lab:[],
   notes:['1 ميكرومتر = 1000 نانومتر','لا يميّز المجهر الضوئي ما هو أصغر من 200 نانومتر تقريبًا، فنحتاج إلى المجهر الإلكتروني','من تطبيقات النانو: جسيمات توصل الدواء إلى الخلايا المريضة مباشرة']},
- {t:'اختبري نفسك',num:'12 · تقويم',cam:{x:.5,y:.49,z:1},mode:'quiz',
+ {t:'اختبري نفسك',num:'11 · تقويم',f3:{dist:32,phi:.95},cam:{x:.5,y:.49,z:1},mode:'quiz',
   txt:'اضغطي على العضية الصحيحة في الصورة.',
   hot:['membrane','nucleus','ribosome','rer','ser','golgi','mito','lysosome','centriole','vacuole'],lab:[],
   notes:['يمكن أن تجيب الطالبات بالتناوب','بعد كل إجابة تظهر بطاقة العضية للمراجعة']},
@@ -505,10 +504,10 @@ function go(i, silent){
   $('#divh .sidel').textContent = m === 'plant' ? 'نباتية' : 'الخريطة';
   $('#divh .sider').textContent = m === 'plant' ? 'حيوانية' : 'الصورة';
   divT = .5; if(m === 'plant' || m === 'map') { divX = 1; }
-  $('#blab b').textContent = m === 'plant' ? 'حيوانية ⟷ نباتية' : m === 'map' ? 'خريطة العضيات' : m === '3d' ? 'النموذج المجسّم' : 'الخلية الحيوانية';
+  $('#blab b').textContent = m === 'plant' ? 'حيوانية ⟷ نباتية' : m === 'map' ? 'خريطة العضيات' : 'الخلية الحيوانية';
   $('#svc').textContent = m === 'scale' ? 'الحجم' : 'التكبير';
   typed = {}; (c.lab||[]).forEach(id => typed[id] = 0);
-  show3d(m === '3d', c);
+  show3d(use3d(c), c);
   sel = null; if(c.sel) setTimeout(() => { if(CH[ci] === c) select(c.sel, true); }, silent ? 0 : 650);
   renderExtra();
   if(!silent) sfx.whoosh();
@@ -516,20 +515,33 @@ function go(i, silent){
   if(m === 'scale'){ scaleV = 1; applyScale(); }
   history.replaceState(null, '', '#' + ci);
 }
-let C3 = null, C3p = null;
+let C3 = null, C3p = null, view3d = !qs.has('img');
+const use3d = (c = CH[ci]) => view3d && !['map','scale'].includes(c.mode || '');
+const PLANT3D = ['wall','chloro','cvac','nucleus','golgi'];
 function show3d(on, c){
   $('#v3d').style.display = on ? 'block' : 'none'; $('#scalebar').style.display = on ? 'none' : '';
+  ['plant','map','still','amb'].forEach(k => $('#' + k).style.visibility = on ? 'hidden' : '');
+  if((c.mode === 'plant' || c.mode === 'map') ) $('#divh').style.display = on ? 'none' : 'block';
   if(!on){ C3?.stop(); return; }
-  (C3p ||= import('./cell3d.js').then(m => C3 = m.mount($('#v3d'), {info:id => HS[id] ? card(id) : null, onPick:id => select(id)}))).then(() => {
-    if(CH[ci] !== c) return; C3.setMode('animal'); C3.setLabels(c.lab||[]); C3.select(null); C3.zoom(1); C3.start(); });
+  (C3p ||= import('./cell3d.js').then(m => C3 = m.mount($('#v3d'), {info:id => HS[id] ? card(id) : null, onPick:pick3d}))).then(() => {
+    if(CH[ci] !== c) return; const plant = c.mode === 'plant';
+    C3.setMode(plant ? 'plant' : 'animal'); C3.setLabels(plant ? PLANT3D : (c.lab||[])); C3.select(plant ? 'chloro' : (c.sel || null)); C3.highlight([]); C3.focus(c.f3); C3.start(); });
 }
+function pick3d(id){
+  const c = CH[ci]; if(c.mode === 'quiz') return answer(id);
+  select(id); C3?.select(id);
+  if(!['membrane','cytoplasm','cytoskeleton','wall','cvac','ribosome','rer'].includes(id)) C3?.aim(id, Math.min(16, (c.f3?.dist || 34)));
+}
+function setView(v){ view3d = v; document.querySelectorAll('#vt button').forEach(b => b.classList.toggle('on', (b.dataset.v === '3d') === v));
+  const c = CH[ci]; show3d(use3d(c), c); renderExtra(); if(c.mode === 'quiz') renderQuiz(); if(sel) select(sel, true); sfx.tick(); }
+document.querySelectorAll('#vt button').forEach(b => b.onclick = () => setView(b.dataset.v === '3d'));
 function renderExtra(){
   const c = CH[ci], m = c.mode || '', ex = $('#extra');
-  if(m === '3d'){
-    ex.innerHTML = `<div class="seg"><button data-m="animal" class="on">خلية حيوانية</button><button data-m="plant">خلية نباتية</button></div>
-      <div id="card3d"><div class="hint">اسحبي لتدوير الخلية، واضغطي على أي عضية لتظهر بطاقتها.</div></div>`;
+  if(m === 'plant' && use3d(c)){
+    ex.innerHTML = `<div class="seg"><button data-m="animal">خلية حيوانية</button><button data-m="plant" class="on">خلية نباتية</button></div><div id="card3d"></div>`;
     ex.querySelectorAll('.seg button').forEach(b => b.onclick = () => { ex.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
-      C3?.setMode(b.dataset.m); sfx.whoosh(); C3?.setLabels(b.dataset.m === 'plant' ? ['wall','chloro','cvac','nucleus','golgi'] : CH[ci].lab); if(b.dataset.m === 'plant') { C3?.select('chloro'); select('chloro', true); } });
+      const pl = b.dataset.m === 'plant'; C3?.setMode(b.dataset.m); sfx.whoosh(); C3?.setLabels(pl ? PLANT3D : ['lysosome','centriole','nucleus','golgi','mito']);
+      const id = pl ? 'chloro' : 'centriole'; C3?.select(id); select(id, true); });
     return;
   }
   if(m === 'map'){
@@ -554,7 +566,8 @@ function renderExtra(){
     return;
   }
   if(m === 'quiz') return;
-  ex.innerHTML = `<div class="hint">اضغطي على أي <b>نقطة بيضاء</b> في الصورة، أو قرّبي الصورة بالمقياس في الأسفل.</div>`;
+  ex.innerHTML = use3d(c) ? `<div class="hint"><b>اسحبي بالفأرة</b> لتدوير الخلية، و<b>عجلة الفأرة</b> للتقريب والتبعيد، واضغطي على أي عضية لتظهر بطاقتها.</div>`
+    : `<div class="hint">اضغطي على أي <b>نقطة بيضاء</b> في الصورة، واستخدمي <b>عجلة الفأرة</b> للتقريب.</div>`;
 }
 function fmtSize(um){ return um >= 1 ? (um >= 10 ? um.toFixed(0) : um.toFixed(1)) + ' µm' : (um*1000 >= 10 ? (um*1000).toFixed(0) : (um*1000).toFixed(1)) + ' nm'; }
 
@@ -562,8 +575,8 @@ function select(id, quiet){
   sel = id; const d = card(id); const c = CH[ci];
   if(!quiet) sfx.pop();
   if(c.mode === 'quiz' || c.mode === 'chem' || c.mode === 'scale' || c.mode === 'map') return;
-  if(c.mode === '3d') C3?.select(id);
-  const target = c.mode === '3d' ? ($('#card3d') || $('#extra')) : $('#extra');
+  if(use3d(c)) C3?.select(id);
+  const target = $('#card3d') || $('#extra');
   const tagsW = d.where === 'both' ? ['حيوانية','نباتية'] : d.where === 'animal' ? ['حيوانية'] : ['نباتية'];
   target.innerHTML = `<div class="card"><div class="top"><span class="cap">بطاقة العضية</span><span class="cap" style="color:var(--gold)">محددة</span></div>
     <h3><span class="sw" style="background:${d.c}"></span>${d.ar}</h3><div class="en">${d.en}</div>
@@ -583,6 +596,7 @@ function chem(k){
   const x = COMP.find(c => c.k === k); glow = x.hot.slice(); sfx.pop();
   document.querySelectorAll('.lg').forEach(el => el.classList.toggle('on', el.dataset.k === k));
   typed = {}; x.hot.forEach(id => typed[id] = 0);
+  if(use3d()){ C3?.setLabels(x.hot); C3?.highlight(x.hot); }
   if(x.hot.length){ const xs = x.hot.map(i => H[i].x), ys = x.hot.map(i => H[i].y);
     tgt = {x:(Math.min(...xs)+Math.max(...xs))/200, y:(Math.min(...ys)+Math.max(...ys))/200, z: x.hot.length > 1 ? 1.35 : 1.9}; }
   else tgt = {...CH[ci].cam};
@@ -603,10 +617,11 @@ function answer(id){
   const q = QUIZ[quiz.i]; if(!q || quiz.lock) return;
   const ok = id === q.a || (q.alt||[]).includes(id); quiz.res[quiz.i] = ok; quiz.lock = 1;
   HS[id].el.classList.add(ok ? 'ok' : 'no'); typed = {[q.a]:0}; glow = [q.a];
+  if(use3d()){ C3?.setLabels([]); C3?.mark(id, ok ? 'ok' : 'no'); if(!ok) C3?.mark(q.a, 'ok'); C3?.highlight([q.a]); }
   ok ? sfx.ok() : sfx.no();
   const r = $('#qres'); r.className = 'res ' + (ok ? 'ok' : 'no');
   r.innerHTML = ok ? `إجابة صحيحة: ${H[q.a].ar}.` : `الإجابة الصحيحة: <b>${H[q.a].ar}</b>.`;
-  setTimeout(() => { quiz.i++; quiz.lock = 0; glow = []; typed = {}; Object.values(HS).forEach(h => h.el.classList.remove('ok','no')); renderQuiz(); }, ok ? 1500 : 2800);
+  setTimeout(() => { quiz.i++; quiz.lock = 0; glow = []; typed = {}; Object.values(HS).forEach(h => h.el.classList.remove('ok','no')); if(use3d()){ C3?.setLabels([]); C3?.highlight([]); C3?.select(null); } renderQuiz(); }, ok ? 1500 : 2800);
 }
 
 /* ---------- slider (zoom, or size on the nano chapter) ---------- */
@@ -615,12 +630,12 @@ function sliderVal(){ return CH[ci].mode === 'scale' ? scaleV : (userZ - 1)/3; }
 function setSlider(){
   const v = Math.max(0, Math.min(1, sliderVal()));
   sl.querySelector('.knob').style.left = (v*100) + '%'; sl.querySelector('.fil').style.width = (v*100) + '%';
-  sl.querySelector('.ticks').innerHTML = CH[ci].mode === 'scale' ? '<span>2 nm</span><span>80 µm</span>' : '<span>×1</span><span>×2</span><span>×3</span><span>×4</span>';
+  sl.querySelector('.ticks').innerHTML = CH[ci].mode === 'scale' ? '<span>2 nm</span><span>80 µm</span>' : '';
 }
 let dragS = false;
 function slMove(e){
   const r = sl.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width));
-  if(CH[ci].mode === 'scale'){ scaleV = v; applyScale(); } else { userZ = 1 + v*3; if(CH[ci].mode === '3d') C3?.zoom(userZ); }
+  if(CH[ci].mode === 'scale'){ scaleV = v; applyScale(); } else { userZ = 1 + v*3; if(use3d()) C3?.zoom(userZ); }
   setSlider();
 }
 sl.addEventListener('pointerdown', e => { dragS = true; sl.setPointerCapture(e.pointerId); slMove(e); sfx.tick(); });
@@ -649,7 +664,7 @@ vp.addEventListener('pointerdown', e => { const m = CH[ci].mode; if((m === 'plan
 
 /* ---------- play / pause ---------- */
 function setPlay(p){ playing = p;
-  $('#pIcon').setAttribute('d', p ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'); $('#pst').textContent = p ? 'PLAYING' : 'PAUSED'; $('#live').textContent = p ? 'حيّة' : 'متوقفة'; }
+  $('#pIcon').setAttribute('d', p ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'); $('#live').textContent = p ? 'حيّة' : 'متوقفة'; }
 $('#playb').onclick = () => { setPlay(!playing); sfx.tick(); };
 
 /* ---------- frame loop ---------- */
@@ -671,8 +686,7 @@ function frame(now){
   }
   // readouts: magnification on this screen (a CSS pixel taken as 0.26 mm) and a scale bar
   const pxPerUm = S*IW/100/UM_PER_PCT; const mag = pxPerUm*0.26*1000;
-  $('#zchip').textContent = '×' + cam.z.toFixed(1);
-  if(m === '3d') $('#svv').textContent = '×' + userZ.toFixed(1);
+  if(use3d()) $('#svv').textContent = Math.round(userZ*100) + '%';
   else if(m !== 'scale') $('#svv').textContent = '×' + (Math.round(mag/100)*100).toLocaleString('en');
   else { const s = SIZES[Math.round((1 - scaleV)*(SIZES.length-1))]; $('#svv').textContent = fmtSize(s.um); }
   const opts = [0.5,1,2,5,10]; let um = opts[0]; for(const o of opts) if(o*pxPerUm < Math.min(180, VW*.25)) um = o;
@@ -681,7 +695,7 @@ function frame(now){
   const c = CH[ci]; const t = (now - chT0)/1000;
   const vis = new Set(c.hot), pvis = new Set(c.plant||[]);
   for(const [id, h] of Object.entries(HS)){
-    let on = h.plant ? pvis.has(id) : vis.has(id);
+    let on = !use3d(c) && (h.plant ? pvis.has(id) : vis.has(id));
     if(on && (m === 'plant')) on = h.plant ? (h.d.x/100 < divX - .02) : (h.d.x/100 > divX + .02);
     h.vis += ((on?1:0) - h.vis)*k*2; h.vis = Math.max(0, Math.min(1, h.vis));
     h.el.style.opacity = h.vis.toFixed(3); h.el.style.pointerEvents = h.vis > .5 ? '' : 'none';
@@ -736,7 +750,7 @@ function drawOverlay(now, t){
     const ex = x + lx*(1 - 34/len), ey = y + ly*(1 - 22/len);
     s += `<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="${sel === id ? '#f5c451' : 'rgba(255,255,255,.75)'}" stroke-width="1.4" opacity="${h.vis}"/>`;
   }
-  if(c.flow){
+  if(c.flow && !use3d(c)){
     const pts = PATH.map(p => scr(p[0], p[1]));
     s += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="rgba(245,196,81,.35)" stroke-width="2" stroke-dasharray="4 7"/>`;
     const L = []; let tot = 0; for(let i = 1; i < pts.length; i++){ const l = Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); L.push(l); tot += l; }
@@ -757,8 +771,9 @@ window.addEventListener('keydown', e => {
   else if(e.key.toLowerCase() === 'f') full();
   else if(e.key.toLowerCase() === 'n') notes();
   else if(/^[0-9]$/.test(e.key)) go(+e.key);
-  else if(e.key === '+' || e.key === '='){ userZ = Math.min(4, userZ + .5); setSlider(); }
-  else if(e.key === '-'){ userZ = Math.max(1, userZ - .5); setSlider(); }
+  else if(e.key === '+' || e.key === '='){ userZ = Math.min(4, userZ + .5); setSlider(); if(use3d()) C3?.zoom(userZ); }
+  else if(e.key === '-'){ userZ = Math.max(1, userZ - .5); setSlider(); if(use3d()) C3?.zoom(userZ); }
+  else if(e.key.toLowerCase() === 'v') setView(!view3d);
 });
 function full(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
 function notes(){ $('#notes').classList.toggle('on'); $('#bNotes').classList.toggle('on'); }
@@ -767,10 +782,12 @@ $('#bSound').onclick = () => { sound = !sound; $('#bSound').classList.toggle('on
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1600); }
 // swipe between chapters on the stage (phone)
 let sx = null; vp.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
-vp.addEventListener('touchend', e => { if(sx === null || dragD || CH[ci].mode === '3d') return; const dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx) > 70 && !['plant','map'].includes(CH[ci].mode||'')) go(ci + (dx > 0 ? 1 : -1)); sx = null; });
+vp.addEventListener('touchend', e => { if(sx === null || dragD || use3d()) return; const dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx) > 70 && !['plant','map'].includes(CH[ci].mode||'')) go(ci + (dx > 0 ? 1 : -1)); sx = null; });
 // a click on the empty picture zooms back out
-vp.addEventListener('click', e => { if(e.target.closest('.hs') || ['plant','map','scale','3d'].includes(CH[ci].mode||'')) return; if(userZ > 1 || cam.z > CH[ci].cam.z + .05){ tgt = {...CH[ci].cam}; userZ = 1; setSlider(); } });
+vp.addEventListener('click', e => { if(e.target.closest('.hs') || ['plant','map','scale'].includes(CH[ci].mode||'') || use3d()) return; if(userZ > 1 || cam.z > CH[ci].cam.z + .05){ tgt = {...CH[ci].cam}; userZ = 1; setSlider(); } });
 
+vp.addEventListener('wheel', e => { if(use3d() || CH[ci].mode === 'scale') return; e.preventDefault();
+  userZ = Math.max(1, Math.min(4, userZ*(e.deltaY > 0 ? .9 : 1.1))); setSlider(); }, {passive:false});
 /* ---------- start ---------- */
 const by = qs.get('name') || qs.get('by') || 'ريفال نادر الرشيدي'; const school = qs.get('school');
 $('#introBy').textContent = 'عمل الطالبة: ' + by + (school ? ' · ' + school : ''); $('#byline').textContent = 'عمل الطالبة: ' + by; $('#credit').textContent = 'عمل الطالبة: ' + by;
@@ -778,7 +795,7 @@ $('#go').onclick = () => { ac(); $('#intro').classList.add('out'); setPlay(true)
 if(qs.has('auto') || qs.has('film')) $('#intro').classList.add('out');
 const start = parseInt(location.hash.slice(1)); go(isNaN(start) ? 0 : start, true);
 requestAnimationFrame(frame);
-window.CELL = {get C3(){return C3;}, sfxLog, scr:(x,y)=>{const r=vp.getBoundingClientRect(); const p=scr(x,y); return [p[0]+r.left,p[1]+r.top];}, divScreen:()=>{const r=vp.getBoundingClientRect(); return [scr(divX*100,0)[0]+r.left, r.top+r.height/2];}, go, select, clickHot, chem, setPlay, get ci(){return ci}, set userZ(v){userZ = v; setSlider();}, setScale(v){scaleV = v; setSlider(); applyScale();}, setDiv(v){divT = v;}, answer};
+window.CELL = {get C3(){return C3;}, setView, get view3d(){return view3d;}, sfxLog, scr:(x,y)=>{const r=vp.getBoundingClientRect(); const p=scr(x,y); return [p[0]+r.left,p[1]+r.top];}, divScreen:()=>{const r=vp.getBoundingClientRect(); return [scr(divX*100,0)[0]+r.left, r.top+r.height/2];}, go, select, clickHot, chem, setPlay, get ci(){return ci}, set userZ(v){userZ = v; setSlider();}, setScale(v){scaleV = v; setSlider(); applyScale();}, setDiv(v){divT = v;}, answer};
 </script>
 </body>
 </html>
