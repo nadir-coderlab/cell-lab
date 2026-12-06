@@ -442,7 +442,8 @@ function noise(d=.25, g=.05, hp=900){
   f.type = 'bandpass'; f.frequency.setValueAtTime(hp, t); f.frequency.exponentialRampToValueAtTime(hp*4, t+d); v.gain.value = g;
   s.buffer = b; s.connect(f).connect(v).connect(a.destination); s.start(t);
 }
-const sfx = {
+const sfxLog = [];  // with ?film the film recorder reads this to lay the same sounds on the video
+const sfx0 = {
   tick: () => tone(1800, .03, 'square', .012),
   pop:  () => { tone(520, .09, 'sine', .07, 1.9); tone(1040, .06, 'sine', .025, 1.5, .02); },
   whoosh: () => noise(.32, .045, 500),
@@ -450,6 +451,7 @@ const sfx = {
   ok:   () => { tone(660, .12, 'sine', .07); tone(990, .18, 'sine', .07, 1, .09); },
   no:   () => { tone(220, .22, 'triangle', .07, .7); },
 };
+const sfx = Object.fromEntries(Object.entries(sfx0).map(([k, f]) => [k, () => { sfxLog.push([performance.now(), k]); f(); }]));
 
 /* ---------- build pills ---------- */
 const pills = $('#pills');
@@ -731,7 +733,7 @@ if(qs.has('auto') || qs.has('film')) $('#intro').classList.add('out');
 const start = parseInt(location.hash.slice(1)); go(isNaN(start) ? 0 : start, true);
 vid.play().catch(() => {});
 requestAnimationFrame(frame);
-window.CELL = {go, select, clickHot, chem, setPlay, get ci(){return ci}, set userZ(v){userZ = v; setSlider();}, setScale(v){scaleV = v; setSlider(); applyScale();}, setDiv(v){divT = v;}, answer};
+window.CELL = {sfxLog, scr:(x,y)=>{const r=vp.getBoundingClientRect(); const p=scr(x,y); return [p[0]+r.left,p[1]+r.top];}, divScreen:()=>{const r=vp.getBoundingClientRect(); return [scr(divX*100,0)[0]+r.left, r.top+r.height/2];}, go, select, clickHot, chem, setPlay, get ci(){return ci}, set userZ(v){userZ = v; setSlider();}, setScale(v){scaleV = v; setSlider(); applyScale();}, setDiv(v){divT = v;}, answer};
 </script>
 </body>
 </html>
