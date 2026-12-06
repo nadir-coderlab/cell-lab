@@ -648,11 +648,12 @@ const sfx0 = {
 const sfx = Object.fromEntries(Object.entries(sfx0).map(([k, f]) => [k, () => { sfxLog.push([performance.now(), k]); f(); }]));
 
 /* ---------- build pills ---------- */
+const nb = t => t.replace(/\u2066?(\d+-\d+)\u2069?/g, '<bdi dir="ltr">$1</bdi>');
 const pills = $('#pills');
 CH.forEach((c, i) => {
-  if(c.sec){ const h = document.createElement('span'); h.className = 'psec'; h.innerHTML = c.sec.replace(/(\d+-\d+)/, '<bdi dir="ltr">$1</bdi>'); pills.appendChild(h); }
+  if(c.sec){ const h = document.createElement('span'); h.className = 'psec'; h.innerHTML = nb(c.sec); pills.appendChild(h); }
   const b = document.createElement('button'); b.className = 'pill';
-  b.innerHTML = `<span class="n">${String(i).padStart(2,'0')}</span>${c.t}<i></i>`;
+  b.innerHTML = `<span class="n">${String(i).padStart(2,'0')}</span><span>${nb(c.t)}</span><i></i>`;
   b.onclick = () => go(i); pills.appendChild(b);
 });
 
@@ -681,7 +682,7 @@ function go(i, silent){
   tgt = {...c.cam}; userZ = 1; setSlider(); glow = [];
   document.querySelectorAll('.pill').forEach((p, k) => p.classList.toggle('on', k === ci));
   document.querySelectorAll('.pill')[ci].scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
-  $('#chNum').innerHTML = c.num.replace(/(\d+-\d+)/, '<bdi dir="ltr">$1</bdi>'); $('#chTitle').textContent = c.t; $('#chText').innerHTML = c.txt;
+  $('#chNum').innerHTML = nb(c.num); $('#chTitle').innerHTML = nb(c.t); $('#chText').innerHTML = c.txt;
   $('#notesList').innerHTML = (c.notes||[]).map(n => `<li>${n}</li>`).join('');
   const m = c.mode || '';
   $('#plant').style.opacity = m === 'plant' ? 1 : 0;
@@ -701,9 +702,9 @@ function go(i, silent){
   if(m === 'scale'){ scaleV = 1; applyScale(); }
   history.replaceState(null, '', '#' + ci);
 }
-let C3 = null, C3p = null, pref = qs.has('img') ? 'img' : '3d', curView = pref;
+let C3 = null, C3p = null, pref = qs.has('3d') ? '3d' : 'img', curView = pref;
 const VNAME = {'3d':'مجسّم', img:'صورة', zoom:'مقرّب', lab:'النشاط'};
-function views(c = CH[ci]){ if(c.only) return c.only; if(['map','scale'].includes(c.mode || '')) return ['img']; return ['3d', 'img'].concat(c.z ? ['zoom'] : []); }
+function views(c = CH[ci]){ if(c.only) return c.only; if(['map','scale'].includes(c.mode || '')) return ['img']; return (qs.has('3d') ? ['3d', 'img'] : ['img']).concat(c.z ? ['zoom'] : []); }
 const use3d = () => curView === '3d';
 function renderVT(){ const vs = views(), el = $('#vt'); el.style.display = vs.length > 1 ? 'flex' : 'none';
   el.innerHTML = vs.map(v => `<button data-v="${v}" class="${v === curView ? 'on' : ''}">${VNAME[v]}</button>`).join('');
@@ -737,7 +738,7 @@ function pickSpot(i){ zsel = i; const d = zspots[i].d; sfx.pop(); userZ = Math.m
     <h3><span class="sw" style="background:var(--gold)"></span>${d.ar}</h3><div class="en">${d.en}</div><p>${d.fn}</p></div>`; }
 function drawZoom(dt){
   const mob = VW < 700, foot = mob ? 64 : 92, base = Math.min(VW/ZW, (VH - foot)/ZH)*.96;
-  if(userZ <= 1.02){ zs.tx = .5; zs.ty = .5; }
+  if(userZ <= 1.02 && !pan){ zs.tx = .5; zs.ty = .5; }
   const k = 1 - Math.exp(-dt*3.2); zs.z += (userZ - zs.z)*k; zs.x += (zs.tx - zs.x)*k; zs.y += (zs.ty - zs.y)*k;
   const S2 = base*zs.z*(1 + .004*Math.sin(breath*1.3)), X = VW/2 - zs.x*ZW*S2, Y = (VH - foot)/2 - zs.y*ZH*S2;
   $('#zimgEl').style.transform = `translate(${X}px,${Y}px) scale(${S2})`;
@@ -796,7 +797,7 @@ function renderExtra(){
   if(m === 'quiz') return;
   ex.innerHTML = curView === 'zoom' ? `<div class="hint">اضغطي على أي <b>نقطة</b> في الصورة لتعرفي اسم الجزء ووظيفته، واستخدمي <b>عجلة الفأرة</b> للتقريب.</div>`
     : use3d(c) ? `<div class="hint"><b>اسحبي بالفأرة</b> لتدوير الخلية، و<b>عجلة الفأرة</b> للتقريب والتبعيد، واضغطي على أي عضية لتظهر بطاقتها.</div>`
-    : `<div class="hint">اضغطي على أي <b>نقطة بيضاء</b> في الصورة، واستخدمي <b>عجلة الفأرة</b> للتقريب.</div>`;
+    : `<div class="hint">اضغطي على أي <b>نقطة بيضاء</b> في الصورة، واستخدمي <b>عجلة الفأرة</b> للتقريب والتبعيد، و<b>اسحبي</b> لتحريك الصورة.</div>`;
 }
 function fmtSize(um){ return um >= 1 ? (um >= 10 ? um.toFixed(0) : um.toFixed(1)) + ' µm' : (um*1000 >= 10 ? (um*1000).toFixed(0) : (um*1000).toFixed(1)) + ' nm'; }
 
@@ -1014,10 +1015,23 @@ function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add(
 let sx = null; vp.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
 vp.addEventListener('touchend', e => { if(sx === null || dragD || use3d() || curView === 'lab') return; const dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx) > 70 && !['plant','map'].includes(CH[ci].mode||'')) go(ci + (dx > 0 ? 1 : -1)); sx = null; });
 // a click on the empty picture zooms back out
-vp.addEventListener('click', e => { if(e.target.closest('.hs') || ['plant','map','scale'].includes(CH[ci].mode||'') || use3d() || curView === 'lab') return; if(userZ > 1 || cam.z > CH[ci].cam.z + .05){ tgt = {...CH[ci].cam}; userZ = 1; setSlider(); } });
+vp.addEventListener('click', e => { if(vp.dataset.justPanned) return; if(e.target.closest('.hs') || ['plant','map','scale'].includes(CH[ci].mode||'') || use3d() || curView === 'lab') return; if(userZ > 1 || cam.z > CH[ci].cam.z + .05){ tgt = {...CH[ci].cam}; userZ = 1; setSlider(); } });
 
 vp.addEventListener('wheel', e => { if(use3d() || curView === 'lab' || CH[ci].mode === 'scale') return; e.preventDefault();
   userZ = Math.max(1, Math.min(4, userZ*(e.deltaY > 0 ? .9 : 1.1))); setSlider(); }, {passive:false});
+let pan = null;
+vp.addEventListener('pointerdown', e => {
+  if(e.target.closest('.hs') || dragD || !['img','zoom'].includes(curView)) return;
+  if(curView === 'img' && ['plant','map','scale'].includes(CH[ci].mode || '')) return;
+  pan = {x:e.clientX, y:e.clientY, tx:tgt.x, ty:tgt.y, zx:zs.tx, zy:zs.ty, moved:false};
+});
+window.addEventListener('pointermove', e => { if(!pan) return; const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+  if(Math.hypot(dx, dy) > 6) pan.moved = true; if(!pan.moved) return;
+  if(curView === 'img'){ if(userZ < 1.05 && tgt.z < 1.05){ userZ = 1.6; setSlider(); }
+    tgt.x = Math.max(.05, Math.min(.95, pan.tx - dx/(IW*S))); tgt.y = Math.max(.05, Math.min(.95, pan.ty - dy/(IH*S))); }
+  else { if(userZ < 1.05){ userZ = 1.6; setSlider(); } const k = ZW*Math.min(VW/ZW, VH/ZH)*userZ;
+    zs.tx = Math.max(.05, Math.min(.95, pan.zx - dx/k)); zs.ty = Math.max(.05, Math.min(.95, pan.zy - dy/(k*ZH/ZW))); } });
+window.addEventListener('pointerup', () => { if(pan && pan.moved) vp.dataset.justPanned = 1; pan = null; setTimeout(() => delete vp.dataset.justPanned, 50); });
 /* ---------- start ---------- */
 const by = qs.get('name') || qs.get('by') || 'ريفال نادر الرشيدي'; const school = qs.get('school');
 $('#introBy').textContent = 'عمل الطالبة: ' + by + (school ? ' · ' + school : ''); $('#byline').textContent = 'عمل الطالبة: ' + by; $('#credit').textContent = 'عمل الطالبة: ' + by;
