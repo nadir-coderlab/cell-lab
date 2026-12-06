@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رحلة داخل الخلية · تركيب الخلية ووظائفها</title>
+<meta name="description" content="خلية حيوانية مقطوعة نصين وحيّة: اضغط على أي عضية واعرف وظيفتها، وقارن بالخلية النباتية، واختبر نفسك.">
+<meta property="og:title" content="رحلة داخل الخلية">
+<meta property="og:description" content="درس تفاعلي: تركيب الخلية ووظائفها — الفصل 8">
+<meta property="og:image" content="media/poster.webp">
+<meta name="theme-color" content="#07080a">
+<link rel="icon" href="media/poster.webp">
+<link rel="preload" href="fonts/thmanyah-700.otf" as="font" type="font/otf" crossorigin>
+<style>
+@font-face{font-family:Thm;src:url(fonts/thmanyah-300.otf) format("opentype");font-weight:300;font-display:swap}
+@font-face{font-family:Thm;src:url(fonts/thmanyah-400.otf) format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:Thm;src:url(fonts/thmanyah-500.otf) format("opentype");font-weight:500;font-display:swap}
+@font-face{font-family:Thm;src:url(fonts/thmanyah-700.otf) format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:Thm;src:url(fonts/thmanyah-900.otf) format("opentype");font-weight:900;font-display:swap}
+:root{
+  --bg:#07080a;--ink:#eef0f1;--dim:#8d949a;--mute:#5d646a;--line:rgba(255,255,255,.09);
+  --gold:#f5c451;--gold2:#ffdf8a;--glass:rgba(14,16,19,.74);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Thm,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+
+/* ---------- layout: desktop / projector ---------- */
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(360px,31%) 1fr;grid-template-rows:1fr auto;grid-template-areas:"panel stage" "pills pills"}
+#panel{grid-area:panel;position:relative;padding:34px 34px 18px 26px;display:flex;flex-direction:column;gap:18px;overflow:hidden;border-left:1px solid var(--line);background:linear-gradient(180deg,#0b0d10,#07080a 60%)}
+#stageWrap{grid-area:stage;position:relative;overflow:hidden;background:#000}
+#pills{grid-area:pills;display:flex;gap:6px;padding:10px 14px 12px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line);background:#090a0c}
+#pills::-webkit-scrollbar{display:none}
+
+/* panel */
+.kick{font:700 14px Thm;letter-spacing:0;color:var(--gold);direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kick b{color:var(--ink);font-weight:700}
+#chNum{font:300 15px Thm;color:var(--dim);margin-bottom:-10px}
+#chTitle{font:900 clamp(30px,3.1vw,50px)/1.08 Thm;letter-spacing:-.3px}
+#chText{font:400 clamp(16px,1.25vw,20px)/1.75 Thm;color:#cfd4d8;max-width:38em}
+#chText em{font-style:normal;color:var(--gold2)}
+#extra{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
+.credit{font:400 12px Thm;color:var(--mute);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.credit .keys{font:500 12px Thm}
+
+/* inspector card */
+.card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));padding:16px 18px 16px;position:relative;overflow:hidden}
+.card .top{display:flex;justify-content:space-between;align-items:center}
+.cap{font:700 13px Thm;color:var(--dim)}
+.card h3{font:700 27px/1.15 Thm;margin-top:6px;display:flex;align-items:center;gap:10px}
+.card h3 .sw{width:12px;height:12px;border-radius:4px;flex:none}
+.card .en{font:500 13px var(--mono);color:var(--dim);direction:ltr;text-align:right;margin-top:2px}
+.card p{font:400 16.5px/1.7 Thm;color:#d6dadd;margin-top:10px}
+.card .ana{margin-top:10px;font:500 15px/1.6 Thm;color:var(--gold2);display:flex;gap:8px}
+.card .ana:before{content:"";width:3px;border-radius:2px;background:var(--gold);flex:none}
+.rows{margin-top:10px;border-top:1px dashed rgba(255,255,255,.1);padding-top:8px}
+.row{display:flex;justify-content:space-between;gap:12px;font:400 14px/1.5 Thm;color:var(--dim);padding:3px 0}
+.row b{font:600 14px var(--mono);color:var(--ink);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tag{font:600 12px Thm;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:#c9ced2}
+.tag.on{border-color:rgba(245,196,81,.6);color:var(--gold2);background:rgba(245,196,81,.08)}
+.hint{font:400 15px/1.6 Thm;color:var(--dim);border:1px dashed rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.hint b{color:var(--gold2);font-weight:600}
+
+/* chemistry */
+.chem{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.chem div{height:100%;cursor:pointer;transition:filter .2s,opacity .2s}
+.chem div:hover{filter:brightness(1.25)}
+.legend{display:flex;flex-direction:column;gap:6px}
+.lg{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent;transition:background .15s}
+.lg:hover,.lg.on{background:rgba(255,255,255,.05);border-color:var(--line)}
+.lg i{width:14px;height:14px;border-radius:4px}
+.lg span{font:600 16px Thm}
+.lg small{display:block;font:400 13.5px/1.5 Thm;color:var(--dim)}
+.lg b{font:700 16px var(--mono);direction:ltr}
+
+/* scale ruler */
+.ruler{display:flex;flex-direction:column;gap:2px}
+.ru{display:grid;grid-template-columns:1fr auto;gap:10px;padding:7px 10px;border-radius:10px;font:500 15px Thm;color:#b9bfc4;transition:background .2s,color .2s}
+.ru b{font:600 14px var(--mono);direction:ltr}
+.ru.on{background:rgba(245,196,81,.12);color:var(--gold2)}
+.ru.micro{opacity:.55}
+
+/* quiz */
+.qbox{border-radius:18px;padding:18px;background:rgba(245,196,81,.07);border:1px solid rgba(245,196,81,.35)}
+.qbox .q{font:700 22px/1.45 Thm;margin-top:6px}
+.qbox .res{font:500 16px/1.6 Thm;margin-top:10px;min-height:1.6em}
+.qbox .res.ok{color:#7ee2a0}.qbox .res.no{color:#ff8a7a}
+.qbar{display:flex;gap:5px;margin-top:12px}.qbar i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.1)}
+.qbar i.ok{background:#56c97f}.qbar i.no{background:#e3604f}.qbar i.cur{background:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--gold);color:#16120a;font:700 15px Thm}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+/* pills */
+.pill{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:20px;font:500 15px Thm;color:#b7bdc2;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden;transition:background .15s,color .15s}
+.pill .n{font:700 11px var(--mono);color:var(--mute)}
+.pill:hover{background:rgba(255,255,255,.08)}
+.pill.on{background:rgba(245,196,81,.14);border-color:rgba(245,196,81,.7);color:var(--ink)}
+.pill.on .n{color:var(--gold)}
+.pill i{position:absolute;right:0;bottom:0;height:2px;background:var(--gold);width:0}
+
+/* ---------- stage ---------- */
+#vp{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cam{position:absolute;left:0;top:0;width:1600px;height:1198px;transform-origin:0 0;will-change:transform}
+#cam>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#still,#plant,#map{opacity:0;transition:opacity .5s}
+#vid{background:#000}
+#fx,#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hsLayer{position:absolute;inset:0;pointer-events:none}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(0,0,0,.55))}
+
+/* hotspots */
+.hs{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;transition:opacity .35s}
+.hs .dot{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;pointer-events:auto;cursor:pointer;display:grid;place-items:center}
+.hs .dot:before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 12px rgba(255,255,255,.6);transition:transform .2s}
+.hs .dot:after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);animation:ping 2.4s ease-out infinite}
+.hs:hover .dot:before{transform:scale(1.35)}
+.hs.sel .dot:before{background:var(--gold);box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 18px var(--gold)}
+.hs.sel .dot:after{border-color:var(--gold)}
+.hs.glow .dot:before{background:var(--gold2);transform:scale(1.5)}
+.hs.glow .dot:after{border-color:var(--gold2);animation-duration:1.1s}
+.hs .lb{position:absolute;white-space:nowrap;font:700 15px Thm;color:#fff;padding:6px 12px 7px;border-radius:10px;background:rgba(8,9,11,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);opacity:0;transition:opacity .3s}
+.hs .lb small{display:block;font:500 10.5px var(--mono);color:var(--dim);letter-spacing:.6px;direction:ltr;text-align:center;margin-top:1px}
+.hs.lab .lb{opacity:1}
+.hs.sel .lb{border-color:rgba(245,196,81,.8);color:var(--gold2)}
+.hs.ok .dot:before{background:#56c97f}.hs.no .dot:before{background:#e3604f}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+
+/* stage chrome */
+#chips{position:absolute;top:18px;left:18px;display:flex;gap:8px;z-index:3;direction:rtl}
+.chip{font:600 13px Thm;color:#fff;background:rgba(10,12,14,.7);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:7px 12px;white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.chip .r{color:#ff5a4f}
+#zchip{font:700 13px var(--mono);color:#15120a;background:var(--gold);border:0;direction:ltr}
+#tools{position:absolute;top:18px;right:18px;display:flex;gap:8px;z-index:3}
+.tb{width:40px;height:40px;border-radius:12px;background:rgba(10,12,14,.7);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;font:600 13px Thm;color:#dfe3e6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tb:hover{background:rgba(255,255,255,.12)}
+.tb.on{border-color:var(--gold);color:var(--gold)}
+.tb svg{width:18px;height:18px}
+
+#bar{position:absolute;left:18px;right:18px;bottom:16px;height:74px;border-radius:18px;background:var(--glass);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;align-items:center;gap:16px;padding:0 16px 0 20px;z-index:3}
+#playb{width:46px;height:46px;border-radius:23px;background:var(--gold);display:grid;place-items:center;flex:none}
+#playb svg{width:18px;height:18px;fill:#16120a}
+#blab{flex:none;min-width:120px}
+#blab b{display:block;font:700 15px Thm}
+#blab span{font:700 10px var(--mono);letter-spacing:1.6px;color:var(--gold)}
+#sl{flex:1;height:54px;position:relative;cursor:grab;touch-action:none;direction:ltr}
+#sl .trk{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(255,255,255,.12)}
+#sl .fil{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--gold)}
+#sl .knob{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(245,196,81,.25),0 2px 8px rgba(0,0,0,.5)}
+#sl .ticks{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:space-between;font:500 10px var(--mono);color:var(--mute)}
+#sv{flex:none;text-align:left;min-width:150px}
+#sv span{display:block;font:700 10px var(--mono);letter-spacing:1.5px;color:var(--dim);text-align:right}
+#sv b{display:block;font:700 28px/1.1 var(--mono);direction:ltr;text-align:right;color:#fff}
+#scalebar{position:absolute;left:24px;bottom:104px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+#scalebar i{display:block;height:5px;background:#fff;border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+#scalebar b{font:700 13px var(--mono);direction:ltr;text-shadow:0 1px 4px #000}
+
+#divh{position:absolute;top:0;bottom:0;width:0;z-index:2;display:none}
+#divh:before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:rgba(255,255,255,.9);box-shadow:0 0 14px rgba(255,255,255,.5)}
+#divh .knob{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:ew-resize;pointer-events:auto;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#divh .knob svg{width:22px;height:22px}
+#divh .sidel,#divh .sider{position:absolute;top:22px;font:700 15px Thm;white-space:nowrap;padding:6px 10px;border-radius:8px;background:rgba(8,9,11,.75)}
+#divh .sidel{right:14px}#divh .sider{left:14px}
+
+/* notes (presenter) */
+#notes{position:absolute;left:18px;bottom:104px;width:min(440px,46%);max-height:52%;overflow:auto;z-index:4;padding:16px 18px;border-radius:16px;background:rgba(20,18,10,.92);border:1px solid rgba(245,196,81,.45);display:none}
+#notes.on{display:block}
+#notes h4{font:700 15px Thm;color:var(--gold);margin-bottom:8px}
+#notes li{font:400 16px/1.7 Thm;color:#efe6cc;margin-right:18px}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 42%,rgba(0,0,0,.25),rgba(0,0,0,.92)),url(media/poster.webp) center/cover;transition:opacity .7s}
+#intro.out{opacity:0;pointer-events:none}
+#intro .in{text-align:center;padding:24px;max-width:860px}
+#intro .k{font:700 16px Thm;color:var(--gold)}
+#intro h1{font:900 clamp(44px,7vw,96px)/1.05 Thm;margin:14px 0 12px;text-shadow:0 4px 40px rgba(0,0,0,.8)}
+#intro p{font:400 clamp(17px,1.8vw,22px)/1.7 Thm;color:#dfe2e4;text-shadow:0 2px 16px #000}
+#intro .by{margin-top:14px;font:500 17px Thm;color:var(--gold2);min-height:1em}
+#intro .go{margin-top:26px;font-size:19px;padding:15px 30px}
+#intro small{display:block;margin-top:16px;font:400 13px Thm;color:var(--dim)}
+
+/* toast */
+#toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-30px);opacity:0;z-index:30;padding:10px 18px;border-radius:999px;background:rgba(10,12,14,.9);border:1px solid var(--line);font:600 15px Thm;transition:all .35s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- phone / narrow portrait ---------- */
+@media (max-width:860px), (orientation:portrait) and (max-width:1100px){
+  html,body{overflow:auto}
+  #app{position:static;display:flex;flex-direction:column;min-height:100%}
+  #stageWrap{order:1;height:min(64vh,92vw);flex:none;position:sticky;top:0;z-index:5}
+  #pills{order:2;position:sticky;top:min(64vh,92vw);z-index:5;padding:8px 10px}
+  #panel{order:3;border:0;padding:18px 16px 40px;overflow:visible;gap:14px}
+  #extra{overflow:visible}
+  #chTitle{font-size:30px}
+  #chText{font-size:16.5px}
+  #bar{left:8px;right:8px;bottom:8px;height:56px;gap:10px;padding:0 8px 0 10px;border-radius:14px}
+  #playb{width:38px;height:38px}
+  #blab{display:none}
+  #sv{min-width:86px}#sv b{font-size:18px}#sv span{font-size:8.5px}
+  #sl .ticks{display:none}
+  #scalebar{bottom:72px;left:12px}
+  #chips{top:10px;left:10px}.chip{font-size:11.5px;padding:5px 9px}
+  #tools{top:10px;right:10px}.tb{width:34px;height:34px}
+  .hs .lb{font-size:12px;padding:4px 8px 5px}.hs .lb small{display:none}
+  #notes{bottom:70px;width:calc(100% - 20px);left:10px}
+  .pill{height:34px;font-size:13.5px;padding:0 12px}
+  .credit .keys{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="panel">
+    <div class="kick">أحياء · الفصل 8 · <b>تركيب الخلية ووظائفها</b></div>
+    <div id="chNum"></div>
+    <h2 id="chTitle"></h2>
+    <div id="chText"></div>
+    <div id="extra"></div>
+    <div class="credit"><span id="byline">رحلة داخل الخلية</span><span class="keys">← → الفصول · مسافة تشغيل · N ملاحظات · F ملء الشاشة</span></div>
+  </section>
+
+  <section id="stageWrap">
+    <div id="vp">
+      <div id="cam">
+        <video id="vid" muted loop playsinline preload="auto" poster="media/animal.webp"><source src="media/cell.mp4" type="video/mp4"></video>
+        <img id="still" src="media/animal.webp" alt="">
+        <img id="plant" src="media/plant.webp" alt="">
+        <img id="map" src="media/map.webp" alt="">
+      </div>
+      <div class="vig"></div>
+      <svg id="ov"></svg>
+      <div id="hsLayer"></div>
+      <div id="divh"><span class="sidel"></span><span class="sider"></span><div class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
+    </div>
+    <div id="chips"><span class="chip"><span class="r">●</span> <span id="live">حيّة</span></span><span class="chip" id="zchip">×1.0</span></div>
+    <div id="tools">
+      <button class="tb" id="bNotes" title="ملاحظات المقدّمة (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></button>
+      <button class="tb" id="bSound" title="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+      <button class="tb" id="bFull" title="ملء الشاشة (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div id="scalebar"><i></i><b></b></div>
+    <div id="notes"><h4>ملاحظات المقدّمة</h4><ul id="notesList"></ul></div>
+    <div id="bar">
+      <button id="playb" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path id="pIcon" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <div id="blab"><b>الخلية الحيوانية</b><span id="pst">PLAYING</span></div>
+      <div id="sl"><div class="trk"></div><div class="fil"></div><div class="knob"></div><div class="ticks"></div></div>
+      <div id="sv"><span id="svc">التكبير</span><b id="svv">×1.0</b></div>
+    </div>
+  </section>
+
+  <nav id="pills"></nav>
+</div>
+
+<div id="intro">
+  <div class="in">
+    <div class="k">أحياء · الفصل 8 · 8-1 التراكيب الخلوية والعضيات</div>
+    <h1>رحلة داخل الخلية</h1>
+    <p>خلية حيوانية مقطوعة نصين، وحيّة. اضغط على أي عضية تعرف وظيفتها، قرّب لين تشوف الميتوكوندريا، وقارنها بالخلية النباتية.</p>
+    <div class="by" id="introBy"></div>
+    <button class="btn go" id="go">ابدأ الرحلة <svg width="18" height="18" viewBox="0 0 24 24" fill="#16120a"><path d="M16 5v14L5 12z"/></svg></button>
+    <small>يشتغل على الجوال والكمبيوتر وشاشة الفصل</small>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   DATA — every position is a percent of the 4:3 picture (x from the left, y from the top).
+   Sizes come off the picture: the nucleus spans 25.5% of the frame's width and is taken as 6 µm,
+   so 1% of the width = 0.235 µm. The model enlarges some organelles to show them, so each card gives
+   the model's size and the real one.
+   ============================================================ */
+const UM_PER_PCT = 6/25.5;          // µm per 1% of the picture's width
+const IW = 1600, IH = 1198;
+
+const H = {
+ membrane:{x:21,y:72,lx:-150,ly:30,ar:'الغشاء البلازمي',en:'Plasma membrane',c:'#ff8c6e',
+   fn:'حدود الخلية. طبقتان من الدهون المفسفرة تتحرك فيهما بروتينات، فيسمح بدخول ما تحتاجه الخلية ويمنع غيره: <em>اختياري النفاذية</em>.',
+   ana:'زي بوابة المدرسة: الحارس يقرر مين يدخل ومين يطلع.',rows:[['السماكة الحقيقية','7–10 nm'],['النموذج','الفسيفساء السائل']],where:'both'},
+ cytoplasm:{x:15.5,y:53,lx:-120,ly:-40,ar:'السيتوبلازم',en:'Cytoplasm',c:'#5ed1c8',
+   fn:'المادة الهلامية اللي تملأ الخلية وتسبح فيها العضيات. معظمها ماء، وفيها تحدث كثير من التفاعلات الكيميائية.',
+   ana:'زي أرضية المصنع: كل الأقسام موجودة فيها.',rows:[['نسبة الماء','≈ 70%']],where:'both'},
+ cytoskeleton:{x:31,y:64,lx:-90,ly:60,ar:'الهيكل الخلوي',en:'Cytoskeleton',c:'#e8eef0',
+   fn:'شبكة من ألياف وأنابيب بروتينية دقيقة تدعم شكل الخلية، وتشتغل كطرق تتحرك عليها العضيات والحويصلات.',
+   ana:'زي أعمدة المبنى وممراته في نفس الوقت.',rows:[['الأنابيب الدقيقة','≈ 25 nm'],['الخيوط الدقيقة','≈ 7 nm']],where:'both'},
+ nucleus:{x:51,y:31,lx:110,ly:-46,ar:'النواة',en:'Nucleus',c:'#b062ec',
+   fn:'مركز التحكم في الخلية. فيها المادة الوراثية DNA على شكل <em>كروماتين</em>، ويحيط بها غلاف نووي مزدوج فيه ثقوب تمر منها المواد.',
+   ana:'زي مكتب المدير: فيه الخطط، ومنه تطلع التعليمات.',rows:[['في الصورة (مرجع القياس)','6.0 µm'],['الحقيقي','5–10 µm']],where:'both'},
+ nucleolus:{x:43,y:40,lx:-110,ly:-58,ar:'النوية',en:'Nucleolus',c:'#ff3caa',
+   fn:'منطقة داخل النواة تُصنع فيها الرايبوسومات.',
+   ana:'زي ورشة صغيرة داخل مكتب المدير تجهّز العمال.',rows:[['في الصورة','1.8 µm'],['الحقيقي','1–2 µm']],where:'both'},
+ ribosome:{x:30.5,y:58.6,lx:-80,ly:66,ar:'الرايبوسومات',en:'Ribosomes',c:'#3b4bb5',
+   fn:'أصغر العضيات، وفيها <em>تُصنع البروتينات</em>. بعضها حر في السيتوبلازم وبعضها ملتصق على الشبكة الإندوبلازمية الخشنة.',
+   ana:'زي العمّال اللي يركّبون المنتج قطعة قطعة.',rows:[['الحجم الحقيقي','≈ 25 nm'],['لها غشاء؟','لا']],where:'both'},
+ rer:{x:24.5,y:47,lx:-120,ly:-10,ar:'الشبكة الإندوبلازمية الخشنة',en:'Rough ER',c:'#2e6eff',
+   fn:'أغشية مطوية متصلة بالغلاف النووي، سطحها مغطّى بالرايبوسومات فيبان <em>خشن</em>. تُصنع عليها البروتينات وتُنقل داخلها.',
+   ana:'زي خط الإنتاج في المصنع.',rows:[['السطح','عليه رايبوسومات']],where:'both'},
+ ser:{x:61,y:31,lx:120,ly:-40,ar:'الشبكة الإندوبلازمية الملساء',en:'Smooth ER',c:'#50e6ff',
+   fn:'أنابيب بلا رايبوسومات، فيبان سطحها <em>أملس</em>. تصنع الدهون وتساعد في التخلص من المواد السامة.',
+   ana:'زي قسم صناعة الزيوت وتنقية المواد.',rows:[['السطح','بدون رايبوسومات']],where:'both'},
+ golgi:{x:59,y:57,lx:150,ly:-60,ar:'جهاز جولجي',en:'Golgi apparatus',c:'#ffce30',
+   fn:'أكياس غشائية مسطحة فوق بعض، <em>تعدّل البروتينات وترتبها وتغلّفها</em> في حويصلات ثم ترسلها لمكانها داخل الخلية أو خارجها.',
+   ana:'زي مكتب البريد: يغلّف الطرود ويكتب العنوان ويرسلها.',rows:[['في الصورة','4.9 µm'],['الحقيقي','1–3 µm']],where:'both'},
+ vesicle:{x:62.6,y:63.2,lx:170,ly:40,ar:'الحويصلات',en:'Vesicles',c:'#ffe08a',
+   fn:'أكياس صغيرة محاطة بغشاء تنقل المواد بين العضيات، أو تطلعها برّا الخلية.',
+   ana:'زي سيارات التوصيل.',rows:[['الحقيقي','50–100 nm']],where:'both'},
+ mito:{x:38.5,y:65,lx:-60,ly:76,ar:'الميتوكوندريا',en:'Mitochondrion',c:'#ff4834',
+   fn:'تحوّل الطاقة المخزنة في الغذاء (الجلوكوز) إلى طاقة تستخدمها الخلية (ATP). غشاؤها الداخلي مطوي على شكل <em>أعراف</em> ليزيد المساحة.',
+   ana:'زي محطة الكهرباء في المدينة.',rows:[['في الصورة','2.2 µm'],['الحقيقي','1–4 µm'],['خلية العضلة فيها','آلاف']],where:'both'},
+ lysosome:{x:52.5,y:67.5,lx:70,ly:70,ar:'الأجسام المحللة',en:'Lysosomes',c:'#46e26e',
+   fn:'حويصلات فيها <em>إنزيمات هاضمة</em> تحلّل الفضلات والعضيات التالفة والبكتيريا اللي تدخل الخلية.',
+   ana:'زي فريق النظافة وإعادة التدوير.',rows:[['في الصورة','1.1 µm'],['الحقيقي','0.1–1.2 µm']],where:'animal'},
+ centriole:{x:67,y:40.5,lx:120,ly:-30,ar:'المريكزات',en:'Centrioles',c:'#ecd6aa',
+   fn:'زوج من أسطوانات أنابيب دقيقة متعامدة، تساعد في تنظيم الخلية أثناء <em>الانقسام</em>. موجودة في الخلية الحيوانية.',
+   ana:'زي منظّم الطابور يوم الانقسام.',rows:[['كل أسطوانة','9 مجموعات أنابيب'],['الطول الحقيقي','≈ 0.5 µm']],where:'animal'},
+ vacuole:{x:78.5,y:33.5,lx:110,ly:-50,ar:'الفجوة',en:'Vacuole',c:'#d9f4ff',
+   fn:'كيس غشائي يخزّن الماء والغذاء والفضلات. في الخلية الحيوانية <em>صغيرة وكثيرة</em>.',
+   ana:'زي المستودع.',rows:[['في الحيوانية','صغيرة'],['في النباتية','كبيرة مركزية']],where:'both'},
+};
+/* the plant picture: an edit of the animal one, so it sits in the same frame */
+const P = {
+ wall:{x:44,y:84,lx:-90,ly:40,ar:'الجدار الخلوي',en:'Cell wall',c:'#d8d6a2',
+   fn:'طبقة صلبة من <em>السليلوز</em> خارج الغشاء البلازمي، تدعم الخلية النباتية وتحميها وتعطيها شكلها الثابت.',
+   ana:'زي سور البيت حول الباب.',rows:[['يوجد في','النبات فقط']],where:'plant'},
+ chloro:{x:25.5,y:60.5,lx:-60,ly:70,ar:'البلاستيدات الخضراء',en:'Chloroplasts',c:'#7bd34a',
+   fn:'فيها صبغة <em>الكلوروفيل</em> الخضراء، وتحوّل طاقة ضوء الشمس إلى غذاء (سكر) في عملية البناء الضوئي.',
+   ana:'زي ألواح الطاقة الشمسية مع مطبخ.',rows:[['يوجد في','النبات فقط']],where:'plant'},
+ cvac:{x:46,y:47,lx:-40,ly:-80,ar:'الفجوة العصارية المركزية',en:'Central vacuole',c:'#d9f4ff',
+   fn:'فجوة واحدة <em>كبيرة جداً</em> مليانة ماء، تضغط على الجدار فتخلي النبات منتصب. لما تفضى يذبل النبات.',
+   ana:'زي خزان الماء في سطح البيت.',rows:[['تشغل حتى','90% من الخلية']],where:'plant'},
+ pnucleus:{x:25,y:33,lx:-80,ly:-50,ar:'النواة',en:'Nucleus',c:'#b062ec',same:'nucleus'},
+ pmito:{x:36.5,y:60,lx:-70,ly:60,ar:'الميتوكوندريا',en:'Mitochondria',c:'#ff4834',same:'mito'},
+ pgolgi:{x:32,y:47,lx:-90,ly:40,ar:'جهاز جولجي',en:'Golgi',c:'#ffce30',same:'golgi'},
+};
+const COMP = [ // a typical animal cell by mass (Alberts, Molecular Biology of the Cell)
+ {k:'water',ar:'الماء',pct:70,c:'#4fb8e6',sub:'يذيب المواد وتحدث فيه التفاعلات',hot:['cytoplasm']},
+ {k:'protein',ar:'البروتينات',pct:18,c:'#f5c451',sub:'بناء الخلية والإنزيمات — تصنعها الرايبوسومات',hot:['ribosome','rer']},
+ {k:'lipid',ar:'الدهون',pct:5,c:'#ff8c6e',sub:'تبني الأغشية — تصنعها الشبكة الملساء',hot:['membrane','ser']},
+ {k:'carb',ar:'الكربوهيدرات',pct:2,c:'#7bd34a',sub:'وقود الطاقة — تحرقه الميتوكوندريا',hot:['mito']},
+ {k:'nucleic',ar:'الأحماض النووية',pct:1.4,c:'#b062ec',sub:'DNA و RNA — المعلومات الوراثية في النواة',hot:['nucleus','nucleolus']},
+ {k:'ions',ar:'أملاح ومواد أخرى',pct:3.6,c:'#8d949a',sub:'أيونات وجزيئات صغيرة',hot:[]},
+];
+const SIZES = [ // µm, for the micro-to-nano ruler
+ {ar:'عرض شعرة الإنسان',um:80,cam:{x:.49,y:.5,z:1}},
+ {ar:'خلية حيوانية (هذه الخلية)',um:18.8,cam:{x:.49,y:.5,z:1}},
+ {ar:'النواة',um:6,cam:{x:.425,y:.4,z:2}},
+ {ar:'الميتوكوندريا',um:2.2,cam:{x:.385,y:.65,z:3.6}},
+ {ar:'جسم محلل',um:0.5,cam:{x:.525,y:.675,z:4.2}},
+ {ar:'أصغر ما يشوفه المجهر الضوئي',um:0.2,cam:{x:.525,y:.675,z:4.4},micro:1},
+ {ar:'فيروس الإنفلونزا',um:0.1,cam:{x:.305,y:.586,z:4.6}},
+ {ar:'الرايبوسوم',um:0.025,cam:{x:.305,y:.586,z:4.8}},
+ {ar:'سماكة الغشاء البلازمي',um:0.008,cam:{x:.21,y:.72,z:4.8}},
+ {ar:'عرض جزيء DNA',um:0.002,cam:{x:.43,y:.4,z:4.8}},
+];
+const PATH = [[51,37],[44,47],[35,55],[46,60],[55,56],[61,59],[66,63],[74,68],[82,71.5]]; // protein's road: nucleus -> RER -> Golgi -> vesicle -> membrane
+
+const CH = [
+ {t:'الخلية: وحدة الحياة',num:'00 · نظرة عامة',cam:{x:.49,y:.47,z:1},
+  txt:'هذي <em>خلية حيوانية</em> مقطوعة نصين عشان نشوف داخلها. كل لون عضية لها شغل. العضيات زي أقسام مصنع صغير، كل قسم يسوي مهمة، والخلية كلها تشتغل مع بعض.',
+  hot:['membrane','nucleus','rer','golgi','mito','lysosome','ser','centriole'],lab:['nucleus','mito','golgi','membrane'],
+  notes:['اسألي الفصل: كم خلية تتوقعون في جسم الإنسان؟ (حوالي 30 تريليون)','الخلية الحيوانية حجمها تقريبًا 20 ميكرومتر: ما تنشاف بالعين، نحتاج مجهر','وضّحي إن الألوان للتوضيح، الخلية الحقيقية شفافة تقريبًا']},
+ {t:'الغشاء والسيتوبلازم',num:'01 · الحدود والأرضية',cam:{x:.24,y:.6,z:1.9},
+  txt:'الخلية يحيطها <em>غشاء بلازمي</em> يتحكم في اللي يدخل ويطلع. داخله <em>السيتوبلازم</em>: هلام أغلبه ماء، ويقطعه <em>الهيكل الخلوي</em> اللي يدعم الشكل.',
+  hot:['membrane','cytoplasm','cytoskeleton'],lab:['membrane','cytoplasm','cytoskeleton'],sel:'membrane',
+  notes:['الغشاء اختياري النفاذية: يدخل الأكسجين والغذاء، ويطلع ثاني أكسيد الكربون والفضلات','نموذج الفسيفساء السائل: الدهون تتحرك زي البحر والبروتينات زي القوارب']},
+ {t:'النواة: مركز التحكم',num:'02 · النواة',cam:{x:.44,y:.38,z:2.15},
+  txt:'أكبر عضية في الخلية الحيوانية. فيها <em>DNA</em> اللي يحمل التعليمات لكل شي تسويه الخلية. داخلها <em>النوية</em> اللي تصنع الرايبوسومات.',
+  hot:['nucleus','nucleolus'],lab:['nucleus','nucleolus'],sel:'nucleus',
+  notes:['الغلاف النووي مزدوج وفيه ثقوب نووية','قيسنا كل الأحجام في الموقع من الصورة على أساس إن عرض النواة 6 ميكرومتر']},
+ {t:'مصنع البروتين',num:'03 · الرايبوسومات والشبكة',cam:{x:.4,y:.47,z:1.6},
+  txt:'<em>الرايبوسومات</em> تصنع البروتين. الملتصقة منها على <em>الشبكة الإندوبلازمية الخشنة</em> تخليها خشنة، أما <em>الملساء</em> فبلا رايبوسومات وتصنع الدهون.',
+  hot:['ribosome','rer','ser'],lab:['ribosome','rer','ser'],sel:'rer',
+  notes:['الفرق بين الخشنة والملساء: وجود الرايبوسومات','الشبكة متصلة بالغلاف النووي']},
+ {t:'جولجي: مكتب البريد',num:'04 · رحلة البروتين',cam:{x:.56,y:.58,z:1.75},flow:1,
+  txt:'تابعي النقاط: البروتين يطلع من <em>الشبكة الخشنة</em>، يوصل <em>جهاز جولجي</em> يتعدّل ويتغلّف، ثم يطلع في <em>حويصلة</em> لين الغشاء.',
+  hot:['rer','golgi','vesicle','membrane'],lab:['golgi','vesicle','rer'],sel:'golgi',
+  notes:['الترتيب: نواة ← رايبوسوم ← شبكة خشنة ← جولجي ← حويصلة ← غشاء','مثال: خلايا البنكرياس تفرز الإنسولين بهالطريقة']},
+ {t:'الميتوكوندريا: محطة الطاقة',num:'05 · الطاقة',cam:{x:.385,y:.645,z:3.3},
+  txt:'تحوّل طاقة الغذاء إلى طاقة تقدر الخلية تستخدمها. غشاؤها الداخلي مطوي على شكل <em>أعراف</em> عشان تزيد المساحة وتنتج طاقة أكثر.',
+  hot:['mito'],lab:['mito'],sel:'mito',
+  notes:['خلايا العضلات والقلب فيها ميتوكوندريا كثيرة لأنها تحتاج طاقة','لاحظوا الطيّات داخلها: هذي الأعراف']},
+ {t:'النظافة والتخزين والانقسام',num:'06 · عضيات مساعدة',cam:{x:.62,y:.5,z:1.6},
+  txt:'<em>الأجسام المحللة</em> تهضم الفضلات، و<em>الفجوات</em> تخزّن، و<em>المريكزات</em> تساعد الخلية الحيوانية لما تنقسم.',
+  hot:['lysosome','vacuole','centriole'],lab:['lysosome','vacuole','centriole'],sel:'lysosome',
+  notes:['الأجسام المحللة والمريكزات في الخلية الحيوانية (غالبًا)','الفجوة صغيرة هنا، شوفوها في النباتية بالفصل الجاي']},
+ {t:'حيوانية أم نباتية؟',num:'07 · المقارنة',cam:{x:.49,y:.48,z:1},mode:'plant',
+  txt:'اسحبي الخط. الخلية النباتية فيها ثلاث أشياء ما تلقينها في الحيوانية: <em>جدار خلوي</em> و<em>بلاستيدات خضراء</em> و<em>فجوة مركزية كبيرة</em>.',
+  hot:['nucleus','mito','golgi','lysosome','centriole'],plant:['wall','chloro','cvac','pnucleus','pmito','pgolgi'],lab:['wall','chloro','cvac','lysosome','centriole'],sel:'chloro',
+  notes:['نفس الصورة بالضبط، عدّلناها لخلية نباتية عشان المقارنة تكون عادلة','لاحظوا النواة انزاحت للجنب بسبب الفجوة الكبيرة']},
+ {t:'خريطة العضيات',num:'08 · قِسنا الصورة',cam:{x:.49,y:.48,z:1},mode:'map',
+  txt:'رتّبنا كل نقطة في الصورة حسب لونها لأقرب عضية، وحسبنا كم تشغل كل عضية من <em>المقطع الظاهر</em>. اسحبي الخط بين الصورة والخريطة.',
+  hot:[],lab:[],
+  notes:['هذا قياس للنموذج المرسوم، مو للخلية الحقيقية','الأرقام من الصورة نفسها: برنامج فرز الألوان (OpenCV)']},
+ {t:'كيمياء الخلية',num:'8-2 · مما تتكون الخلية؟',cam:{x:.49,y:.47,z:1},mode:'chem',
+  txt:'<em>70%</em> من وزن الخلية ماء. والباقي أغلبه مركبات عضوية: بروتينات ودهون وكربوهيدرات وأحماض نووية. اضغطي أي مركّب تشوفي وين يشتغل في الخلية.',
+  hot:['cytoplasm','ribosome','rer','membrane','ser','mito','nucleus','nucleolus'],lab:[],
+  notes:['المركبات العضوية الأربعة: كربوهيدرات، دهون، بروتينات، أحماض نووية','الإنزيمات بروتينات تسرّع التفاعلات']},
+ {t:'من الميكرو إلى النانو',num:'إثراء · تقنية النانو',cam:{x:.49,y:.5,z:1},mode:'scale',
+  txt:'اسحبي المقياس تحت. <em>الميكرومتر</em> جزء من مليون من المتر، و<em>النانومتر</em> جزء من مليار. تقنية النانو تشتغل على أشياء بحجم الرايبوسوم والغشاء.',
+  hot:[],lab:[],
+  notes:['1 ميكرومتر = 1000 نانومتر','المجهر الضوئي ما يميّز أصغر من 200 نانومتر تقريبًا: بعدها نحتاج المجهر الإلكتروني','تطبيقات النانو: جزيئات توصّل الدواء للخلية المريضة مباشرة']},
+ {t:'اختبري نفسك',num:'09 · اختبار',cam:{x:.49,y:.47,z:1},mode:'quiz',
+  txt:'اضغطي على العضية الصحيحة في الصورة.',
+  hot:['membrane','nucleus','ribosome','rer','ser','golgi','mito','lysosome','centriole','vacuole'],lab:[],
+  notes:['ممكن تخلين الطالبات يجاوبن بالدور','بعد كل إجابة تطلع بطاقة العضية للمراجعة']},
+];
+const QUIZ = [
+ {q:'وين مركز التحكم اللي فيه المادة الوراثية؟',a:'nucleus'},
+ {q:'أي عضية تنتج الطاقة للخلية؟',a:'mito'},
+ {q:'وين تتغلّف البروتينات وتنشحن؟',a:'golgi'},
+ {q:'أي تركيب يتحكم في دخول المواد وخروجها؟',a:'membrane'},
+ {q:'أي عضية تهضم الفضلات والأجزاء التالفة؟',a:'lysosome'},
+ {q:'وين تُصنع البروتينات؟',a:'ribosome',alt:['rer']},
+ {q:'شبكة أغشية بدون رايبوسومات تصنع الدهون؟',a:'ser'},
+ {q:'تركيب يساعد الخلية الحيوانية في الانقسام؟',a:'centriole'},
+];
+
+/* ============================================================ */
+const $ = s => document.querySelector(s);
+const vp = $('#vp'), camEl = $('#cam'), vid = $('#vid'), ov = $('#ov'), hsLayer = $('#hsLayer');
+const qs = new URLSearchParams(location.search);
+let ci = 0, cam = {x:.49,y:.47,z:1}, tgt = {...cam}, userZ = 1, sel = null, playing = true, divX = .5, divT = .5;
+let glow = [], typed = {}, quiz = {i:0, res:[]}, scaleV = 1, sound = true, lastT = performance.now(), chT0 = 0;
+
+/* ---------- sound: synthesised, no files ---------- */
+let AC = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
+function tone(f, d=.08, type='sine', g=.06, slide=0, delay=0){
+  if(!sound) return; const a = ac(); if(!a) return; const t = a.currentTime + delay;
+  const o = a.createOscillator(), v = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f*slide), t+d);
+  v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t+.006); v.gain.exponentialRampToValueAtTime(.0001, t+d);
+  o.connect(v).connect(a.destination); o.start(t); o.stop(t+d+.02);
+}
+function noise(d=.25, g=.05, hp=900){
+  if(!sound) return; const a = ac(); if(!a) return; const t = a.currentTime;
+  const b = a.createBuffer(1, a.sampleRate*d, a.sampleRate), ch = b.getChannelData(0);
+  for(let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * Math.pow(1-i/ch.length, 2);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), v = a.createGain();
+  f.type = 'bandpass'; f.frequency.setValueAtTime(hp, t); f.frequency.exponentialRampToValueAtTime(hp*4, t+d); v.gain.value = g;
+  s.buffer = b; s.connect(f).connect(v).connect(a.destination); s.start(t);
+}
+const sfx = {
+  tick: () => tone(1800, .03, 'square', .012),
+  pop:  () => { tone(520, .09, 'sine', .07, 1.9); tone(1040, .06, 'sine', .025, 1.5, .02); },
+  whoosh: () => noise(.32, .045, 500),
+  type: () => tone(2400 + Math.random()*600, .018, 'square', .008),
+  ok:   () => { tone(660, .12, 'sine', .07); tone(990, .18, 'sine', .07, 1, .09); },
+  no:   () => { tone(220, .22, 'triangle', .07, .7); },
+};
+
+/* ---------- build pills ---------- */
+const pills = $('#pills');
+CH.forEach((c, i) => {
+  const b = document.createElement('button'); b.className = 'pill';
+  b.innerHTML = `<span class="n">${String(i).padStart(2,'0')}</span>${c.t}<i></i>`;
+  b.onclick = () => go(i); pills.appendChild(b);
+});
+
+/* ---------- hotspots ---------- */
+const HS = {};
+function mkHot(id, d, plant){
+  const el = document.createElement('div'); el.className = 'hs'; el.style.opacity = 0;
+  el.innerHTML = `<div class="dot"></div><div class="lb"><span class="t"></span><small>${d.en}</small></div>`;
+  el.querySelector('.dot').onclick = el.querySelector('.lb').onclick = e => { e.stopPropagation(); clickHot(id); };
+  el.querySelector('.dot').onmouseenter = () => sfx.tick();
+  hsLayer.appendChild(el); HS[id] = {el, d, plant, vis:0};
+}
+Object.entries(H).forEach(([k, d]) => mkHot(k, d, false));
+Object.entries(P).forEach(([k, d]) => mkHot(k, d, true));
+const card = id => { const h = HS[id]; const d = h.d.same ? {...H[h.d.same], ...h.d} : h.d; return d; };
+
+/* ---------- geometry ---------- */
+let VW = 1, VH = 1, S = 1, TX = 0, TY = 0;
+function measure(){ VW = vp.clientWidth; VH = vp.clientHeight; }
+function fitBase(){ const mob = VW < 700; return Math.min(VW/IW, (VH - (mob? 70 : 100))/IH) * (mob? 1.08 : .98); }
+function scr(px, py){ return [TX + px/100*IW*S, TY + py/100*IH*S]; }
+
+/* ---------- chapter ---------- */
+function go(i, silent){
+  ci = (i + CH.length) % CH.length; const c = CH[ci]; chT0 = performance.now();
+  tgt = {...c.cam}; userZ = 1; setSlider(); glow = [];
+  document.querySelectorAll('.pill').forEach((p, k) => p.classList.toggle('on', k === ci));
+  document.querySelectorAll('.pill')[ci].scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+  $('#chNum').textContent = c.num; $('#chTitle').textContent = c.t; $('#chText').innerHTML = c.txt;
+  $('#notesList').innerHTML = (c.notes||[]).map(n => `<li>${n}</li>`).join('');
+  const m = c.mode || '';
+  $('#plant').style.opacity = m === 'plant' ? 1 : 0;
+  $('#map').style.opacity = m === 'map' ? 1 : 0;
+  $('#still').style.opacity = (m === 'plant' || m === 'map') ? 1 : 0;
+  $('#divh').style.display = (m === 'plant' || m === 'map') ? 'block' : 'none';
+  $('#divh .sidel').textContent = m === 'plant' ? 'نباتية' : 'الخريطة';
+  $('#divh .sider').textContent = m === 'plant' ? 'حيوانية' : 'الصورة';
+  divT = .5; if(m === 'plant' || m === 'map') { divX = 1; }
+  $('#blab b').textContent = m === 'plant' ? 'حيوانية ⟷ نباتية' : m === 'map' ? 'خريطة العضيات' : 'الخلية الحيوانية';
+  $('#svc').textContent = m === 'scale' ? 'الحجم' : 'التكبير';
+  typed = {}; (c.lab||[]).forEach(id => typed[id] = 0);
+  sel = null; if(c.sel) setTimeout(() => { if(CH[ci] === c) select(c.sel, true); }, silent ? 0 : 650);
+  renderExtra();
+  if(!silent) sfx.whoosh();
+  if(m === 'quiz'){ quiz = {i:0, res:[]}; renderQuiz(); }
+  if(m === 'scale'){ scaleV = 1; applyScale(); }
+  history.replaceState(null, '', '#' + ci);
+}
+function renderExtra(){
+  const c = CH[ci], m = c.mode || '', ex = $('#extra');
+  if(m === 'map'){
+    const sh = {membrane:37.0,cytoplasm:18.0,rer:10.1,mito:10.4,nucleus:8.6,ser:8.0,golgi:4.8,lysosome:1.3,nucleolus:1.0,centriole:.8};
+    const cols = {membrane:'#ff8c6e',cytoplasm:'#18343c',rer:'#2e6eff',mito:'#ff4834',nucleus:'#b062ec',ser:'#50e6ff',golgi:'#ffce30',lysosome:'#46e26e',nucleolus:'#ff3caa',centriole:'#ecd6aa'};
+    ex.innerHTML = `<div class="cap">من المقطع الظاهر · مقاسة من الصورة</div><div class="legend">` +
+      Object.entries(sh).map(([k,v]) => `<div class="lg" data-k="${k}"><i style="background:${cols[k]}"></i><span>${H[k].ar}</span><b>${v.toFixed(1)}%</b></div>`).join('') +
+      `</div><div class="hint">الغشاء رقمه كبير لأن الصورة تعرض سطحه الخارجي كله. <b>النواة أكبر عضية</b> مفردة داخل الخلية.</div>`;
+    return;
+  }
+  if(m === 'chem'){
+    ex.innerHTML = `<div class="cap">تركيب خلية حيوانية نموذجية · من الكتلة</div><div class="chem">` +
+      COMP.map(x => `<div data-k="${x.k}" title="${x.ar} ${x.pct}%" style="width:${x.pct}%;background:${x.c}"></div>`).join('') + `</div><div class="legend">` +
+      COMP.map(x => `<div class="lg" data-k="${x.k}"><i style="background:${x.c}"></i><div><span>${x.ar}</span><small>${x.sub}</small></div><b>${x.pct}%</b></div>`).join('') + `</div>`;
+    ex.querySelectorAll('[data-k]').forEach(el => el.onclick = () => chem(el.dataset.k));
+    return;
+  }
+  if(m === 'scale'){
+    ex.innerHTML = `<div class="cap">اسحبي المقياس تحت الصورة</div><div class="ruler">` +
+      SIZES.map((s, i) => `<div class="ru${s.micro?' micro':''}" data-i="${i}"><span>${s.ar}</span><b>${fmtSize(s.um)}</b></div>`).join('') + `</div><div class="hint" id="scaleHint"></div>`;
+    ex.querySelectorAll('.ru').forEach(el => el.onclick = () => { scaleV = 1 - (+el.dataset.i)/(SIZES.length-1); setSlider(); applyScale(); });
+    return;
+  }
+  if(m === 'quiz') return;
+  ex.innerHTML = `<div class="hint">اضغطي على أي <b>نقطة بيضاء</b> في الصورة، أو قرّبي بالمقياس تحت.</div>`;
+}
+function fmtSize(um){ return um >= 1 ? (um >= 10 ? um.toFixed(0) : um.toFixed(1)) + ' µm' : (um*1000 >= 10 ? (um*1000).toFixed(0) : (um*1000).toFixed(1)) + ' nm'; }
+
+function select(id, quiet){
+  sel = id; const d = card(id); const c = CH[ci];
+  if(!quiet) sfx.pop();
+  if(c.mode === 'quiz' || c.mode === 'chem' || c.mode === 'scale' || c.mode === 'map') return;
+  const tagsW = d.where === 'both' ? ['حيوانية','نباتية'] : d.where === 'animal' ? ['حيوانية'] : ['نباتية'];
+  $('#extra').innerHTML = `<div class="card"><div class="top"><span class="cap">بطاقة العضية</span><span class="cap" style="color:var(--gold)">محددة</span></div>
+    <h3><span class="sw" style="background:${d.c}"></span>${d.ar}</h3><div class="en">${d.en}</div>
+    <p>${d.fn}</p><div class="ana">${d.ana}</div>
+    <div class="rows">${(d.rows||[]).map(r => `<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+    <div class="tags">${['حيوانية','نباتية'].map(t => `<span class="tag${tagsW.includes(t)?' on':''}">${tagsW.includes(t)?'✓ ':''}${t}</span>`).join('')}</div></div>`;
+}
+function clickHot(id){
+  const c = CH[ci];
+  if(c.mode === 'quiz') return answer(id);
+  const h = HS[id]; const d = h.d;
+  if(!typed[id] && typed[id] !== 0) typed[id] = 0;
+  select(id);
+  if(c.mode !== 'plant' && c.mode !== 'chem'){ const z = Math.max(tgt.z, 1.6); tgt = {x:d.x/100, y:d.y/100, z}; }
+}
+function chem(k){
+  const x = COMP.find(c => c.k === k); glow = x.hot.slice(); sfx.pop();
+  document.querySelectorAll('.lg').forEach(el => el.classList.toggle('on', el.dataset.k === k));
+  typed = {}; x.hot.forEach(id => typed[id] = 0);
+  if(x.hot.length){ const xs = x.hot.map(i => H[i].x), ys = x.hot.map(i => H[i].y);
+    tgt = {x:(Math.min(...xs)+Math.max(...xs))/200, y:(Math.min(...ys)+Math.max(...ys))/200, z: x.hot.length > 1 ? 1.35 : 1.9}; }
+  else tgt = {...CH[ci].cam};
+}
+function renderQuiz(){
+  const q = QUIZ[quiz.i];
+  const bar = QUIZ.map((_, i) => `<i class="${quiz.res[i] === true ? 'ok' : quiz.res[i] === false ? 'no' : i === quiz.i ? 'cur' : ''}"></i>`).join('');
+  if(!q){
+    const n = quiz.res.filter(Boolean).length;
+    $('#extra').innerHTML = `<div class="qbox"><div class="cap">النتيجة</div><div class="q">${n} من ${QUIZ.length} ${n === QUIZ.length ? '— ممتاز!' : n >= 6 ? '— رائع' : '— راجعي البطاقات وحاولي مرة ثانية'}</div><div class="qbar">${bar}</div>
+      <div style="margin-top:14px"><button class="btn" id="qAgain">أعيدي الاختبار</button></div></div>`;
+    $('#qAgain').onclick = () => { quiz = {i:0, res:[]}; Object.values(HS).forEach(h => h.el.classList.remove('ok','no')); renderQuiz(); };
+    return;
+  }
+  $('#extra').innerHTML = `<div class="qbox"><div class="cap">سؤال ${quiz.i+1} من ${QUIZ.length}</div><div class="q">${q.q}</div><div class="res" id="qres"></div><div class="qbar">${bar}</div></div>`;
+}
+function answer(id){
+  const q = QUIZ[quiz.i]; if(!q || quiz.lock) return;
+  const ok = id === q.a || (q.alt||[]).includes(id); quiz.res[quiz.i] = ok; quiz.lock = 1;
+  HS[id].el.classList.add(ok ? 'ok' : 'no'); typed = {[q.a]:0}; glow = [q.a];
+  ok ? sfx.ok() : sfx.no();
+  const r = $('#qres'); r.className = 'res ' + (ok ? 'ok' : 'no');
+  r.innerHTML = ok ? `صح! هذي ${H[q.a].ar}.` : `قريبة! الجواب: <b>${H[q.a].ar}</b> — ${H[q.a].ana}`;
+  setTimeout(() => { quiz.i++; quiz.lock = 0; glow = []; typed = {}; Object.values(HS).forEach(h => h.el.classList.remove('ok','no')); renderQuiz(); }, ok ? 1500 : 2800);
+}
+
+/* ---------- slider (zoom, or size on the nano chapter) ---------- */
+const sl = $('#sl');
+function sliderVal(){ return CH[ci].mode === 'scale' ? scaleV : (userZ - 1)/3; }
+function setSlider(){
+  const v = Math.max(0, Math.min(1, sliderVal()));
+  sl.querySelector('.knob').style.left = (v*100) + '%'; sl.querySelector('.fil').style.width = (v*100) + '%';
+  sl.querySelector('.ticks').innerHTML = CH[ci].mode === 'scale' ? '<span>2 nm</span><span>80 µm</span>' : '<span>×1</span><span>×2</span><span>×3</span><span>×4</span>';
+}
+let dragS = false;
+function slMove(e){
+  const r = sl.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width));
+  if(CH[ci].mode === 'scale'){ scaleV = v; applyScale(); } else { userZ = 1 + v*3; }
+  setSlider();
+}
+sl.addEventListener('pointerdown', e => { dragS = true; sl.setPointerCapture(e.pointerId); slMove(e); sfx.tick(); });
+sl.addEventListener('pointermove', e => dragS && slMove(e));
+sl.addEventListener('pointerup', () => dragS = false);
+function applyScale(){
+  // scaleV 1 = biggest (hair) ... 0 = smallest (DNA); the ruler items are evenly spaced on it
+  const idx = Math.round((1 - scaleV) * (SIZES.length - 1)); const s = SIZES[idx];
+  document.querySelectorAll('.ru').forEach((el, i) => el.classList.toggle('on', i === idx));
+  tgt = {...s.cam}; userZ = 1;
+  const h = $('#scaleHint');
+  if(h) h.innerHTML = s.um < 0.2 ? `<b>${fmtSize(s.um)}</b>: أصغر من قدرة المجهر الضوئي. هنا نحتاج <b>المجهر الإلكتروني</b>، وهذا عالم <b>تقنية النانو</b>.`
+    : `<b>${s.ar}</b> = ${fmtSize(s.um)} ${s.um >= 1 ? `= ${(s.um*1000).toLocaleString('en')} nm` : ''}`;
+  if(scaleLast !== idx){ sfx.tick(); scaleLast = idx; }
+}
+let scaleLast = -1;
+
+/* ---------- divider ---------- */
+const divh = $('#divh'); let dragD = false;
+function dMove(e){ const r = vp.getBoundingClientRect(); const [x0] = scr(0,0), [x1] = scr(100,0);
+  divT = divX = Math.max(0, Math.min(1, (e.clientX - r.left - x0)/(x1 - x0))); }
+divh.querySelector('.knob').addEventListener('pointerdown', e => { dragD = true; e.target.setPointerCapture(e.pointerId); sfx.tick(); });
+window.addEventListener('pointermove', e => dragD && dMove(e));
+window.addEventListener('pointerup', () => dragD = false);
+vp.addEventListener('pointerdown', e => { const m = CH[ci].mode; if((m === 'plant' || m === 'map') && !e.target.closest('.hs')){ dragD = true; dMove(e); } });
+
+/* ---------- play / pause ---------- */
+function setPlay(p){ playing = p; p ? vid.play().catch(()=>{}) : vid.pause();
+  $('#pIcon').setAttribute('d', p ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'); $('#pst').textContent = p ? 'PLAYING' : 'PAUSED'; $('#live').textContent = p ? 'حيّة' : 'متوقفة'; }
+$('#playb').onclick = () => { setPlay(!playing); sfx.tick(); };
+
+/* ---------- frame loop ---------- */
+function frame(now){
+  const dt = Math.min(.05, (now - lastT)/1000); lastT = now; measure();
+  const k = 1 - Math.exp(-dt*3.2);
+  const goal = {x:tgt.x, y:tgt.y, z:tgt.z*userZ};
+  cam.x += (goal.x - cam.x)*k; cam.y += (goal.y - cam.y)*k; cam.z += (goal.z - cam.z)*k;
+  divX += (divT - divX)*(dragD ? 1 : 1 - Math.exp(-dt*2.4));
+  const base = fitBase(); S = base*cam.z; const mob = VW < 700;
+  TX = VW/2 - cam.x*IW*S; TY = (VH - (mob? 64 : 92))/2 - cam.y*IH*S;
+  camEl.style.transform = `translate(${TX}px,${TY}px) scale(${S})`;
+  // divider: left side shows the plant / the map
+  const m = CH[ci].mode || '';
+  if(m === 'plant' || m === 'map'){
+    const cut = `inset(0 ${(1-divX)*100}% 0 0)`; (m === 'plant' ? $('#plant') : $('#map')).style.clipPath = cut;
+    const [x] = scr(divX*100, 0); divh.style.left = x + 'px';
+  }
+  // readouts: magnification on this screen (a CSS pixel taken as 0.26 mm) and a scale bar
+  const pxPerUm = S*IW/100/UM_PER_PCT; const mag = pxPerUm*0.26*1000;
+  $('#zchip').textContent = '×' + cam.z.toFixed(1);
+  if(m !== 'scale') $('#svv').textContent = '×' + (Math.round(mag/100)*100).toLocaleString('en');
+  else { const s = SIZES[Math.round((1 - scaleV)*(SIZES.length-1))]; $('#svv').textContent = fmtSize(s.um); }
+  const opts = [0.5,1,2,5,10]; let um = opts[0]; for(const o of opts) if(o*pxPerUm < Math.min(180, VW*.25)) um = o;
+  $('#scalebar i').style.width = (um*pxPerUm) + 'px'; $('#scalebar b').textContent = (um < 1 ? um*1000 + ' nm' : um + ' µm');
+  // hotspots
+  const c = CH[ci]; const t = (now - chT0)/1000;
+  const vis = new Set(c.hot), pvis = new Set(c.plant||[]);
+  for(const [id, h] of Object.entries(HS)){
+    let on = h.plant ? pvis.has(id) : vis.has(id);
+    if(on && (m === 'plant')) on = h.plant ? (h.d.x/100 < divX - .02) : (h.d.x/100 > divX + .02);
+    h.vis += ((on?1:0) - h.vis)*k*2; h.vis = Math.max(0, Math.min(1, h.vis));
+    h.el.style.opacity = h.vis.toFixed(3); h.el.style.pointerEvents = h.vis > .5 ? '' : 'none';
+    h.el.querySelector('.dot').style.pointerEvents = h.vis > .5 ? 'auto' : 'none';
+    const [x, y] = scr(h.d.x, h.d.y); h.el.style.transform = `translate(${x}px,${y}px)`;
+    h.el.classList.toggle('sel', sel === id || (sel && h.d.same === sel));
+    h.el.classList.toggle('glow', glow.includes(id));
+    // labels type in, one letter every 45 ms, staggered
+    const want = id in typed && on;
+    h.el.classList.toggle('lab', want);
+    if(want){
+      const full = h.d.ar; const order = Object.keys(typed).indexOf(id);
+      const n = Math.max(0, Math.min(full.length, Math.floor((t - .5 - order*.35)/.045)));
+      if(n !== typed[id]){ if(n > typed[id] && n % 2) sfx.type(); typed[id] = n; }
+      const sp = h.el.querySelector('.t'); const txt = full.slice(0, Math.max(n, sel === id ? full.length : n)); if(sp.textContent !== txt) sp.textContent = txt;
+      const lb = h.el.querySelector('.lb'); const lx = (h.d.lx||0)*(mob?.55:1), ly = (h.d.ly||0)*(mob?.55:1);
+      // keep the label on screen
+      const hw = (lb.offsetWidth||120)/2 + 8, hh = (lb.offsetHeight||40)/2 + 8;
+      const cx = Math.max(hw, Math.min(VW - hw, x + lx)), cy = Math.max(hh + 50, Math.min(VH - hh - (mob? 66 : 96), y + ly));
+      h.lx = cx - x; h.ly = cy - y;
+      lb.style.left = h.lx + 'px'; lb.style.top = h.ly + 'px';
+    }
+  }
+  drawOverlay(now, t);
+  requestAnimationFrame(frame);
+}
+/* leader lines + the protein's road */
+function drawOverlay(now, t){
+  const c = CH[ci]; const mob = VW < 700; let s = '';
+  for(const [id, h] of Object.entries(HS)){
+    if(!(id in typed) || h.vis < .05 || !h.el.classList.contains('lab')) continue;
+    const [x, y] = scr(h.d.x, h.d.y); const lx = h.lx ?? 0, ly = h.ly ?? 0;
+    const len = Math.hypot(lx, ly); if(len < 20) continue;
+    const ex = x + lx*(1 - 34/len), ey = y + ly*(1 - 22/len);
+    s += `<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="${sel === id ? '#f5c451' : 'rgba(255,255,255,.75)'}" stroke-width="1.4" opacity="${h.vis}"/>`;
+  }
+  if(c.flow){
+    const pts = PATH.map(p => scr(p[0], p[1]));
+    s += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="rgba(245,196,81,.35)" stroke-width="2" stroke-dasharray="4 7"/>`;
+    const L = []; let tot = 0; for(let i = 1; i < pts.length; i++){ const l = Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); L.push(l); tot += l; }
+    for(let j = 0; j < 7; j++){
+      let d = ((now/1000*0.16 + j/7) % 1)*tot, i = 0; while(i < L.length - 1 && d > L[i]){ d -= L[i]; i++; }
+      const f = Math.min(1, d/L[i]); const x = pts[i][0] + (pts[i+1][0]-pts[i][0])*f, y = pts[i][1] + (pts[i+1][1]-pts[i][1])*f;
+      s += `<circle cx="${x}" cy="${y}" r="16" fill="rgba(245,196,81,.18)"/><circle cx="${x}" cy="${y}" r="7" fill="#ffdf8a" stroke="#fff" stroke-width="1.5"/>`;
+    }
+  }
+  ov.innerHTML = s;
+}
+
+/* ---------- keys, buttons ---------- */
+window.addEventListener('keydown', e => {
+  if(e.key === 'ArrowLeft' || e.key === 'PageDown') go(ci + 1);          // RTL: left = next
+  else if(e.key === 'ArrowRight' || e.key === 'PageUp') go(ci - 1);
+  else if(e.key === ' '){ e.preventDefault(); setPlay(!playing); }
+  else if(e.key.toLowerCase() === 'f') full();
+  else if(e.key.toLowerCase() === 'n') notes();
+  else if(/^[0-9]$/.test(e.key)) go(+e.key);
+  else if(e.key === '+' || e.key === '='){ userZ = Math.min(4, userZ + .5); setSlider(); }
+  else if(e.key === '-'){ userZ = Math.max(1, userZ - .5); setSlider(); }
+});
+function full(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+function notes(){ $('#notes').classList.toggle('on'); $('#bNotes').classList.toggle('on'); }
+$('#bFull').onclick = full; $('#bNotes').onclick = notes;
+$('#bSound').onclick = () => { sound = !sound; $('#bSound').classList.toggle('on', !sound); toast(sound ? 'الصوت شغّال' : 'الصوت مقفول'); };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1600); }
+// swipe between chapters on the stage (phone)
+let sx = null; vp.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
+vp.addEventListener('touchend', e => { if(sx === null || dragD) return; const dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx) > 70 && !['plant','map'].includes(CH[ci].mode||'')) go(ci + (dx > 0 ? 1 : -1)); sx = null; });
+// a click on the empty picture zooms back out
+vp.addEventListener('click', e => { if(e.target.closest('.hs') || ['plant','map','scale'].includes(CH[ci].mode||'')) return; if(userZ > 1 || cam.z > CH[ci].cam.z + .05){ tgt = {...CH[ci].cam}; userZ = 1; setSlider(); } });
+
+/* ---------- start ---------- */
+const by = qs.get('name') || qs.get('by'); const school = qs.get('school');
+if(by){ $('#introBy').textContent = 'إعداد: ' + by + (school ? ' · ' + school : ''); $('#byline').textContent = 'إعداد: ' + by; }
+$('#go').onclick = () => { ac(); $('#intro').classList.add('out'); setPlay(true); sfx.whoosh(); };
+if(qs.has('auto') || qs.has('film')) $('#intro').classList.add('out');
+const start = parseInt(location.hash.slice(1)); go(isNaN(start) ? 0 : start, true);
+vid.play().catch(() => {});
+requestAnimationFrame(frame);
+window.CELL = {go, select, clickHot, chem, setPlay, get ci(){return ci}, set userZ(v){userZ = v; setSlider();}, setScale(v){scaleV = v; setSlider(); applyScale();}, setDiv(v){divT = v;}, answer};
+</script>
+</body>
+</html>
