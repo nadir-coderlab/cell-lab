@@ -4,6 +4,9 @@
 
 ## برومبتات ChatGPT
 
+صور «مقرّب» الخمس عشرة (`docs/media/zoom/01–15`) طلعت من برومت واحد في محادثة وحدة: يحط الأسلوب وقائمة الصور، وبعدها نكتب «التالي» لكل صورة. النقاط اللي على كل صورة في `Z` داخل `docs/index.html`.
+
+
 نفس وصف الخلية تحت، مع: «Create a landscape image (wide, 4:3)» في أوله. والنباتية طلبناها تعديل في نفس المحادثة مع «Keep the exact same camera angle, framing, size and position of the cell».
 
 ---

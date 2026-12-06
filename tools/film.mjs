@@ -50,6 +50,8 @@ async function click(x, y, ms){ await glide(x, y, ms); await wait(120); await p.
 async function hot(id, ms = 800){
   const xy = await p.evaluate(id => CELL.view3d && CELL.C3 ? CELL.C3.screenOf(id) : null, id);
   if (xy) return click(xy[0], xy[1], ms); }
+async function spot(i, ms = 700){ const xy = await p.evaluate(i => CELL.spotScreen(i), i); if (xy) await click(xy[0], xy[1], ms); }
+async function viewBtn(v){ const xy = await p.evaluate(v => { const e = document.querySelector(`#vt button[data-v=${v}]`); if(!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; }, v); if (xy) await click(xy[0], xy[1], 700); }
 async function spin(x0, y0, dx, ms){ await drag(x0, y0, [[x0 + dx, y0 + dx*.08, ms]]); }
 async function wheel(n, dy){ for (let i = 0; i < n; i++){ await p.mouse.wheel(0, dy); await wait(70); } }
 async function pill(i){ const r = await p.evaluate(i => { const e = document.querySelectorAll('.pill')[i]; e.scrollIntoView({inline:'center', block:'nearest'}); const b = e.getBoundingClientRect(); return [b.left + b.width/2, b.top + b.height/2]; }, i);
@@ -57,43 +59,37 @@ async function pill(i){ const r = await p.evaluate(i => { const e = document.que
   await click(r2[0], r2[1], 650); }
 async function drag(x0, y0, path){ await glide(x0, y0, 600); await p.mouse.down(); for(const [x, y, ms] of path) await glide(x, y, ms); await p.mouse.up(); }
 
-// ---- the tour (the 3D model is the main view)
+// ---- the tour: the whole chapter
 await p.mouse.move(cx, cy);
 await wait(1500);
 await p.evaluate(() => CELL.C3?.setAuto(false));
-await spin(W*.75, H*.33, -W*.5, 1900); await wait(300);   // half a turn
-await spin(W*.25, H*.33, W*.55, 2000); await wait(300);   // and back past the start
-await glide(W*.5, H*.3, 500); await wheel(6, -160); await wait(900); await wheel(6, 160); await wait(700);
-await hot('nucleus'); await wait(2200);
-await hot('mito'); await wait(2000);
-await pill(2); await wait(2600);                       // nucleus
-await spin(W*.7, H*.3, -W*.35, 1600); await wait(800);
-await pill(4); await wait(2400);                       // Golgi
-await hot('golgi', 600); await wait(1800);
-await pill(5); await wait(2600);                       // mitochondria
-await spin(W*.3, H*.3, W*.4, 1600); await wait(800);
-await pill(7); await wait(1600);                       // animal vs plant (3D)
-await spin(W*.7, H*.3, -W*.45, 1800); await wait(600);
-{ const b = await p.evaluate(() => { const e = document.querySelector('.seg button[data-m=animal]'); const r = e.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; });
-  await click(b[0], b[1], 700); await wait(1800);
-  const c = await p.evaluate(() => { const e = document.querySelector('.seg button[data-m=plant]'); const r = e.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; });
-  await click(c[0], c[1], 600); await wait(1800); }
-await pill(8); await wait(1300);                       // organelle map (picture)
-{ const [dx, dy] = await p.evaluate(() => CELL.divScreen()); await drag(dx, dy, [[W*.75, dy, 1100], [W*.45, dy, 900]]); }
-await wait(1200);
-await pill(9); await wait(1400);                       // chemistry
+await spin(W*.75, H*.33, -W*.5, 1800); await wait(300);
+await spin(W*.25, H*.33, W*.55, 1900); await wait(300);
+await glide(W*.5, H*.3, 500); await wheel(6, -160); await wait(800); await wheel(6, 160); await wait(600);
+await hot('nucleus'); await wait(1800);
+await pill(1); await wait(2600); await spot(3); await wait(1800);           // prokaryote close-up
+await pill(2); await wait(2000); await viewBtn('zoom'); await wait(2400); await spot(2); await wait(1800);   // membrane close-up
+await pill(4); await wait(2400); await spin(W*.7, H*.3, -W*.35, 1500); await wait(600);   // nucleus
+await pill(6); await wait(2200); await hot('golgi', 600); await wait(1600);  // Golgi
+await pill(7); await wait(2400);                                             // mitochondria
+await pill(9); await wait(2600); await spot(3); await wait(1800);            // cilia & flagella
+await pill(10); await wait(1600); await spin(W*.7, H*.3, -W*.45, 1700); await wait(500);   // plant (3D)
+{ const b = await p.evaluate(() => { const e = document.querySelector('.seg button[data-m=animal]'); if(!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; });
+  if (b && b[1] < H) { await click(b[0], b[1], 700); await wait(1600); } }
+await pill(11); await wait(1300);                                            // organelle map
+{ const [dx, dy] = await p.evaluate(() => CELL.divScreen()); await drag(dx, dy, [[W*.75, dy, 1000], [W*.45, dy, 800]]); }
+await wait(1000);
+await pill(12); await wait(1300);                                            // cell chemistry
 { const r = await p.evaluate(() => [...document.querySelectorAll('.lg')].map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width*.6, b.top + b.height/2]; }));
-  if (r[1][1] < H) { await click(r[1][0], r[1][1], 700); await wait(1700); }
-  if (r[2][1] < H) { await click(r[2][0], r[2][1], 500); await wait(1700); } }
-await pill(10); await wait(1200);                      // micro to nano
-{ const s = await p.evaluate(() => { const b = document.querySelector('#sl').getBoundingClientRect(); return [b.left, b.right, b.top + b.height/2]; });
-  await drag(s[1] - 4, s[2], [[s[0] + (s[1]-s[0])*.62, s[2], 1500], [s[0] + (s[1]-s[0])*.3, s[2], 1500], [s[0] + 3, s[2], 1300]]); }
-await wait(1600);
-await pill(11); await wait(1500);                      // quiz in 3D
-await hot('nucleus', 700); await wait(1700);
-await hot('mito', 700); await wait(1700);
-await hot('golgi', 700); await wait(1700);
-await pill(0); await wait(2600);
+  if (r[1] && r[1][1] < H) { await click(r[1][0], r[1][1], 700); await wait(1500); } }
+await pill(13); await wait(2600); await spot(3); await wait(1600);           // water
+await pill(15); await wait(2600); await spot(3); await wait(1600);           // lipids
+await pill(17); await wait(2600); await spot(4); await wait(1600);           // nucleic acids & enzymes
+await pill(18); await wait(2600); await spot(0); await wait(1600);           // nanotechnology
+await pill(20); await wait(1500);                                            // quiz
+await hot('nucleus', 700); await wait(1600);
+await hot('mito', 700); await wait(1600);
+await pill(0); await wait(2400);
 await glide(W*.5, H*1.2, 900); await wait(600);
 
 await cdp.send('Page.stopScreencast');
